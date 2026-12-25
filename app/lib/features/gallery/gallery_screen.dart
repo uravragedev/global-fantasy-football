@@ -127,11 +127,7 @@ class GalleryScreen extends StatelessWidget {
                   runSpacing: AppSpacing.xs,
                   children: [
                     for (final kind in AppButtonKind.values)
-                      AppButton(
-                        label: kind.name,
-                        kind: kind,
-                        onPressed: () {},
-                      ),
+                      AppButton(label: kind.name, kind: kind, onPressed: () {}),
                     const AppButton(label: 'disabled', onPressed: null),
                   ],
                 ),

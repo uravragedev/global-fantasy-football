@@ -1,16 +1,7 @@
 import 'package:app/design_system/tokens.dart';
 import 'package:flutter/widgets.dart';
 
-enum ShirtPattern {
-  plain,
-  stripe,
-  stripes,
-  hoops,
-  halves,
-  sash,
-  yoke,
-  sleeves,
-}
+enum ShirtPattern { plain, stripe, stripes, hoops, halves, sash, yoke, sleeves }
 
 /// A generic shirt made from two colours. Never copies a real kit.
 class Shirt extends StatelessWidget {

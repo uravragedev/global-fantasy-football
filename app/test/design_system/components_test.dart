@@ -77,9 +77,7 @@ void main() {
   });
 
   testWidgets('BudgetBar explains an overspend', (t) async {
-    await t.pumpComponent(
-      const BudgetBar(bankTenths: -12, budgetTenths: 1000),
-    );
+    await t.pumpComponent(const BudgetBar(bankTenths: -12, budgetTenths: 1000));
     expect(find.text('Over budget by 1.2M'), findsOneWidget);
     expect(find.text('Money left'), findsNothing);
   });
@@ -90,10 +88,7 @@ void main() {
         fixtures: [(opponent: 'ZAM (A)', difficulty: 5), null],
       ),
     );
-    expect(
-      find.bySemanticsLabel('ZAM (A), difficulty 5 of 5'),
-      findsOneWidget,
-    );
+    expect(find.bySemanticsLabel('ZAM (A), difficulty 5 of 5'), findsOneWidget);
     expect(find.bySemanticsLabel('No match'), findsOneWidget);
   });
 
@@ -112,10 +107,7 @@ void main() {
     await t.pumpComponent(
       const Center(child: AppButton(label: 'Go', onPressed: null)),
     );
-    expect(
-      t.getSize(find.byType(TextButton)).height,
-      greaterThanOrEqualTo(48),
-    );
+    expect(t.getSize(find.byType(TextButton)).height, greaterThanOrEqualTo(48));
     expect(t.widget<TextButton>(find.byType(TextButton)).enabled, isFalse);
   });
 

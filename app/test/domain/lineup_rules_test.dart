@@ -49,10 +49,7 @@ void main() {
 
     test('blocks an invalid formation', () {
       final threeAtTheBack = applySwap(buildSquad(), 5, 14);
-      expect(
-        checkSwap(threeAtTheBack, 4, 15, now),
-        SwapProblem.formation,
-      );
+      expect(checkSwap(threeAtTheBack, 4, 15, now), SwapProblem.formation);
     });
 
     test('blocks a locked player from the moment of kickoff', () {

@@ -132,19 +132,15 @@ void main() {
       expectProblem(TransferProblem.locked, [
         (outId: 10, incoming: forward(locksAt: past)),
       ]);
-      expectProblem(
-        TransferProblem.locked,
-        [(outId: 10, incoming: forward())],
-        squad: buildSquad(edit: {10: (p) => p.copyWith(locksAt: past)}),
-      );
+      expectProblem(TransferProblem.locked, [
+        (outId: 10, incoming: forward()),
+      ], squad: buildSquad(edit: {10: (p) => p.copyWith(locksAt: past)}));
     });
 
     test('Spotlight player cannot leave', () {
-      expectProblem(
-        TransferProblem.spotlight,
-        [(outId: 10, incoming: forward())],
-        squad: buildSquad(spotlightPlayerId: 10),
-      );
+      expectProblem(TransferProblem.spotlight, [
+        (outId: 10, incoming: forward()),
+      ], squad: buildSquad(spotlightPlayerId: 10));
     });
 
     test('over budget by 0.1', () {
@@ -165,11 +161,9 @@ void main() {
           for (final slot in [2, 3, 4]) slot: (p) => p.copyWith(clubId: 50),
         },
       );
-      expectProblem(
-        TransferProblem.clubLimit,
-        [(outId: 10, incoming: forward(clubId: 50))],
-        squad: squad,
-      );
+      expectProblem(TransferProblem.clubLimit, [
+        (outId: 10, incoming: forward(clubId: 50)),
+      ], squad: squad);
       // Fine when one of the three leaves in the same move.
       expect(
         preview(squad, [

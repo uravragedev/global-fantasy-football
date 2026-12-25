@@ -41,9 +41,7 @@ SwapProblem? checkSwap(Squad squad, int aId, int bId, DateTime now) {
   if (leaving.playerId == squad.spotlightPlayerId) return SwapProblem.spotlight;
 
   int count(Position position) =>
-      squad.players
-          .where((p) => p.isStarter && p.position == position)
-          .length -
+      squad.players.where((p) => p.isStarter && p.position == position).length -
       (leaving.position == position ? 1 : 0) +
       (entering.position == position ? 1 : 0);
 

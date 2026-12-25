@@ -2,7 +2,7 @@ import 'package:app/design_system/tokens.dart';
 import 'package:app/l10n/generated/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 
-/// [opponent] is a short code such as "ZAM (A)". Difficulty is 1 to 5.
+/// The opponent is a short code such as "ZAM (A)". Difficulty is 1 to 5.
 typedef TickerFixture = ({String opponent, int difficulty});
 
 /// Upcoming gameweeks in order. A null entry means no match.

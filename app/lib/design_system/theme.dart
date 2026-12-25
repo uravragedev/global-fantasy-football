@@ -8,7 +8,6 @@ ThemeData buildAppTheme() {
     secondary: AppColors.rarityRare,
     onSecondary: AppColors.base,
     surface: AppColors.surface,
-    onSurface: AppColors.text,
     onSurfaceVariant: AppColors.muted,
     error: AppColors.danger,
     onError: AppColors.base,

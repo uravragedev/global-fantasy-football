@@ -29,7 +29,7 @@ abstract final class AppColors {
   static const rarityLegendary = Color(0xFFFFD166);
 
   /// Fixture difficulty 1 (easy) to 5 (hard). Dark text on every step.
-  static const difficulty = [
+  static const List<Color> difficulty = [
     Color(0xFF5EEAD4),
     Color(0xFFA9DBFF),
     Color(0xFFD3DDEE),

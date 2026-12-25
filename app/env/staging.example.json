@@ -1,0 +1,1 @@
+{ "APP_ENV": "staging", "SUPABASE_URL": "https://your-staging-project.supabase.co", "SUPABASE_PUBLISHABLE_KEY": "", "CDN_BASE_URL": "" }

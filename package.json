@@ -1,0 +1,39 @@
+{
+  "name": "global-fantasy-football",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "packages/engine",
+    "worker",
+    "supabase/tests"
+  ],
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --project engine --project worker",
+    "test:db": "vitest run --project db",
+    "db:start": "supabase db start",
+    "db:reset": "supabase db reset",
+    "coverage:report": "tsx worker/scripts/coverage.ts",
+    "app:setup": "node scripts/setup-app.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "eslint": "^10.17.0",
+    "pg": "^8.23.1",
+    "prettier": "^3.10.3",
+    "supabase": "^3.8.0",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

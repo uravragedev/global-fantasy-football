@@ -1,0 +1,7 @@
+app/
+docs/
+research/
+supabase/migrations/
+CLAUDE.md
+package-lock.json
+**/*.md

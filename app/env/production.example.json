@@ -1,0 +1,1 @@
+{ "APP_ENV": "production", "SUPABASE_URL": "https://your-production-project.supabase.co", "SUPABASE_PUBLISHABLE_KEY": "", "CDN_BASE_URL": "" }

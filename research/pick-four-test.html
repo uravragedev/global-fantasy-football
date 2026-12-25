@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pick four test</title>
+<meta name="claude:search" content="A clickable fantasy football prototype for user interviews. The tester names two favourite players, picks a front four within a 35M budget from leagues worldwide, sees sample match points, answers three questions and copies a result to send back. Dark green phone-style screens with player shirts and amber buttons.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--base:#0D1411;--surface:#16201B;--raised:#202D26;--line:#5C6F64;--text:#F2F5F0;--muted:#A9B5AD;--accent:#FFC247;--up:#6FB1FF;--down:#FF9466;--pitch:#1B4D35}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--base);color:var(--text)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:480px;margin:auto;padding:20px 16px 120px}
+h1{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin:8px 0 10px}
+h2{font:600 22px/1.2 "Barlow Condensed",sans-serif;margin:28px 0 10px}
+p{margin:0 0 14px}.m{color:var(--muted)}.s{font-size:14px;line-height:1.4}
+section[hidden]{display:none}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:8px;cursor:pointer;background:var(--raised);padding:10px 16px}
+button.go{background:var(--accent);color:var(--base);font-weight:600;width:100%}
+button.go[aria-disabled=true]{background:var(--raised);color:var(--muted)}
+:focus-visible{outline:3px solid var(--up);outline-offset:2px}
+label{display:block;font-weight:500;margin:16px 0 6px}
+input[type=text],textarea{width:100%;min-height:48px;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="s0">
+<h1>Pick four players. See how they do.</h1>
+<p>It takes about 3 minutes. There are no right answers: we're testing the app, not you.</p>
+<label for="fav1">Your favourite forward right now</label>
+<input type="text" id="fav1" maxlength="18" autocomplete="off">
+<label for="fav2">Your favourite midfielder right now</label>
+<input type="text" id="fav2" maxlength="18" autocomplete="off">
+<p style="margin-top:24px"><button class="go" id="start">Start picking</button></p>
+<p class="m s">Apart from your two favourites, every player is invented. All prices, stats and points are samples.</p>
+</section>
+
+<section id="s1" hidden>
+<style>
+.bar{position:sticky;top:0;z-index:2;background:var(--base);padding:10px 0 12px}
+.bar div{display:flex;justify-content:space-between;align-items:baseline}
+.bar b{font:700 28px/1 "Barlow Condensed",sans-serif}
+.pitch{background:var(--pitch);border-radius:12px;padding:14px 8px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:relative;overflow:hidden}
+.pitch::before{content:"";position:absolute;left:50%;bottom:-60px;width:120px;height:120px;margin-left:-60px;border:2px solid #ffffff2e;border-radius:50%}
+.slot{position:relative;min-height:92px;border-radius:8px;text-align:center;padding:6px 2px;background:#0d141166;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.slot svg{width:38px;height:38px;display:block;margin:0 auto 4px}
+.slot.empty{border:1px dashed #ffffff80;background:none;display:grid;place-items:center}
+.tabs{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+.tabs button{padding:8px 14px;min-height:44px}.tabs button[aria-pressed=true]{background:var(--text);color:var(--base);font-weight:600}
+ul{list-style:none;margin:0;padding:0}
+li.p{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--raised)}
+li.p>svg{width:44px;height:44px}
+li.p .n{font-weight:600}li.p .r{text-align:right}
+li.p .a{display:flex;gap:8px;grid-column:2/4}
+li.p .a button{flex:1;min-height:44px;padding:6px 10px}
+li.p button.in{background:var(--accent);color:var(--base);font-weight:600}
+.more{grid-column:1/4;background:var(--surface);border-radius:8px;padding:12px}
+.pc{display:grid;grid-template-columns:96px 1fr 30px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.pc i{display:block;height:8px;background:var(--raised);border-radius:4px;overflow:hidden}.pc i::before{content:"";display:block;height:100%;width:var(--w);background:var(--up)}
+.foot{position:fixed;inset:auto 0 0;background:var(--base);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--raised)}
+.foot button{max-width:448px;margin:auto;display:block}
+#msg{min-height:22px;color:var(--down)}
+</style>
+<h1>Your front four</h1>
+<p class="m">2 midfielders and 2 forwards for 35M.</p>
+<div class="bar"><div><span>Money left</span><b id="bank"></b></div></div>
+<div class="pitch" id="pitch"></div>
+<p id="msg" class="s" role="status"></p>
+<div class="tabs" id="tabs"></div>
+<ul id="list"></ul>
+<div class="foot"><button class="go" id="play">Play the weekend</button></div>
+</section>
+
+<section id="s2" hidden>
+<style>
+.score{font:700 76px/1 "Barlow Condensed",sans-serif;margin:0}
+.res{background:var(--surface);border-radius:12px;padding:14px;margin:10px 0}
+.res .h{display:flex;justify-content:space-between;font-weight:600;font-size:18px}
+.res dl{margin:8px 0 0;display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:14px;color:var(--muted)}.res dd{margin:0;text-align:right}
+</style>
+<h1>Your weekend</h1>
+<p class="score" id="total"></p>
+<p class="m">points from four players. Sample results.</p>
+<div id="results"></div>
+<p class="m s">Goals and assists in low-scoring or smaller leagues are worth slightly more. That's the ×1.22 you may see.</p>
+<div id="missed"></div>
+<p><button class="go" id="ask">Three quick questions</button></p>
+</section>
+
+<section id="s3" hidden>
+<style>
+fieldset{border:0;padding:0;margin:0 0 20px}legend{font-weight:600;font-size:18px;line-height:1.3;margin-bottom:8px;padding:0}
+.o{display:flex;gap:12px;align-items:center;min-height:48px;margin:0;font-weight:400;border-bottom:1px solid var(--raised)}
+.o input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+</style>
+<h1>Three quick questions</h1>
+<form id="q">
+<fieldset><legend>How did you choose the players you didn't know?</legend><div id="q1"></div></fieldset>
+<fieldset><legend>In the next week, would you watch or look up any of them?</legend><div id="q2"></div></fieldset>
+<fieldset><legend>If this app came out tomorrow, what would you do?</legend><div id="q3"></div></fieldset>
+<label for="note">What was confusing or annoying? (optional)</label>
+<textarea id="note" rows="3" maxlength="300"></textarea>
+<p style="margin-top:20px"><button class="go">Finish</button></p>
+</form>
+</section>
+
+<section id="s4" hidden>
+<style>pre{white-space:pre-wrap;background:var(--surface);border-radius:8px;padding:14px;font:14px/1.5 Barlow,sans-serif;overflow-wrap:anywhere}</style>
+<h1>Thank you</h1>
+<p>Copy this result and send it to the person who gave you the test. Nothing is sent automatically.</p>
+<pre id="out" tabindex="0"></pre>
+<p><button class="go" id="copy">Copy result</button></p>
+<p><button id="again" style="width:100%">Start again for the next person</button></p>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// t: top = favourite or top-5 league, else smaller league. m: attack multiplier from the game design.
+const BASE=[
+{id:'f1',pos:'FWD',t:'fav',price:13.0,lg:'Your favourite',age:'',form:7.1,own:41,c:['#C8463C','#fff'],pct:[96,88,81],why:'Everyone knows him, and he costs over a third of your money.',g:1,a:0,m:.96,r:2},
+{id:'m1',pos:'MID',t:'fav',price:11.5,lg:'Your favourite',age:'',form:6.8,own:36,c:['#3D6FD1','#fff'],pct:[84,95,90],why:'Creates chances every week. Expensive.',g:0,a:1,m:.96,r:2},
+{id:'f2',pos:'FWD',t:'top',n:'Harwood',price:7.6,lg:'Premier League, England',age:24,form:6.9,own:18,c:['#7FC4E8','#5A2036'],pct:[85,66,68],why:'24 years old. Scored in 4 of his last 6 matches.',g:0,a:1,m:.96,r:1},
+{id:'f3',pos:'FWD',t:'small',n:'Mensah',price:6.1,lg:'Premiership, South Africa',age:21,form:7.0,own:1.2,c:['#F1C232','#1A1A1A'],pct:[91,62,70],why:'21 years old. 6 goals in his last 7 matches.',g:1,a:0,m:1.25,r:2},
+{id:'f4',pos:'FWD',t:'small',n:'Lindqvist',price:5.4,lg:'Allsvenskan, Sweden',age:19,form:6.0,own:.4,c:['#2E8B57','#fff'],pct:[80,71,77],why:'19 years old. Started his first 5 matches and scored 3.',g:0,a:1,m:1.02,r:1},
+{id:'f5',pos:'FWD',t:'top',n:'Bertolini',price:5.3,lg:'Serie A, Italy',age:31,form:6.1,own:9,c:['#6B4FA0','#fff'],pct:[79,58,52],why:'Takes the penalties. 3 goals in his last 5 matches.',g:1,a:0,m:1.02,r:1},
+{id:'m2',pos:'MID',t:'small',n:'Hassan',price:7.2,lg:'Premier League, Egypt',age:22,form:7.3,own:2.1,c:['#B3262E','#fff'],pct:[86,93,88],why:'5 assists in 6 matches.',g:1,a:1,m:1.22,r:2},
+{id:'m3',pos:'MID',t:'top',n:'Delacourt',price:7.0,lg:'Ligue 1, France',age:25,form:7.2,own:14,c:['#1F3A7A','#E94B5B'],pct:[74,86,82],why:'4 assists in his last 6 matches. Plays every minute.',g:1,a:0,m:.96,r:1},
+{id:'m4',pos:'MID',t:'small',n:'Restrepo',price:5.8,lg:'Primera A, Colombia',age:20,form:6.6,own:.7,c:['#1E9E6A','#fff'],pct:[72,85,91],why:'20 years old. Beats more defenders than anyone in his league.',g:0,a:1,m:1.17,r:1},
+{id:'m5',pos:'MID',t:'top',n:'Kessler',price:4.8,lg:'Bundesliga, Germany',age:29,form:5.8,own:11,c:['#E8E8E8','#C8102E'],pct:[56,77,70],why:'Good value: starts every match and takes the corners.',g:0,a:1,m:.92,r:0},
+{id:'m6',pos:'MID',t:'small',n:'Tanaka',price:4.9,lg:'J1 League, Japan',age:23,form:5.7,own:.9,c:['#E0562B','#14213D'],pct:[58,79,73],why:'Starts every match. 2 goals in his last 4.',g:0,a:0,m:1.08,r:1}];
+let P,S,t0,pickMs,pos,open;
+const shirt=(c)=>`<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M14 6 4 12l4 10 5-2v18h18V20l5 2 4-10-10-6c-2 4-14 4-16 0z" fill="${c[0]}"/><path d="M20 9.5h4V38h-4z" fill="${c[1]}"/><path d="M27 8c1.500-.4 2.500-1 3-2l10 6-4 10-5-2v18h-4z" fill="#0003"/></svg>`;
+const money=v=>v.toFixed(1)+'M',left=()=>35-S.pick.reduce((a,i)=>a+P[i].price,0);
+const show=n=>{for(let i=0;i<5;i++)$('s'+i).hidden=i!==n;scrollTo(0,0);const h=$('s'+n).querySelector('h1');h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})};
+const points=p=>{const att=((p.pos==='FWD'?4:5)*p.g+3*p.a)*p.m;return Math.floor((2+p.r+att)*10+.5+1e-9)/10};
+function reset(){S={pick:[],opened:[],tried:0};pos='FWD';open=null;$('fav1').value=$('fav2').value=$('note').value='';$('q').reset();show(0)}
+$('start').onclick=()=>{P={};for(const b of BASE)P[b.id]={...b};P.f1.n=$('fav1').value.trim()||'Your star forward';P.m1.n=$('fav2').value.trim()||'Your star midfielder';t0=Date.now();draw();show(1)};
+function draw(){
+ $('bank').textContent=money(left());
+ const by=k=>S.pick.filter(i=>P[i].pos===k);
+ $('pitch').innerHTML=['MID','MID','FWD','FWD'].map((k,i)=>{const id=by(k)[i%2];return id?`<button class="slot" data-drop="${id}" aria-label="Remove ${esc(P[id].n)}">${shirt(P[id].c)}${esc(P[id].n)}<br>${money(P[id].price)}</button>`:`<div class="slot empty">${k==='MID'?'Midfielder':'Forward'}</div>`}).join('');
+ $('tabs').innerHTML=[['FWD','Forwards'],['MID','Midfielders']].map(([k,n])=>`<button data-pos="${k}" aria-pressed="${pos===k}">${n} ${by(k).length}/2</button>`).join('');
+ // Mixed order, so no group sits on top.
+ const ord={FWD:['f2','f3','f1','f4','f5'],MID:['m3','m2','m5','m1','m4','m6']}[pos];
+ $('list').innerHTML=ord.map(i=>{const p=P[i],on=S.pick.includes(i);return `<li class="p">${shirt(p.c)}<div><div class="n">${esc(p.n)}</div><div class="m s">${p.lg}${p.age?', age '+p.age:''}</div></div><div class="r"><b>${money(p.price)}</b><div class="m s">Form ${p.form.toFixed(1)}</div></div><div class="a"><button data-info="${i}" aria-expanded="${open===i}">${open===i?'Hide stats':'Stats'}</button><button class="${on?'':'in'}" data-add="${i}">${on?'Remove':'Add'}</button></div>${open===i?`<div class="more"><p>${p.why}</p>${['Finishing','Creation','Progression'].map((n,k)=>`<div class="pc"><span>${n}</span><i style="--w:${p.pct[k]}%"></i><span>${p.pct[k]}</span></div>`).join('')}<p class="m s" style="margin:8px 0 0">Compared with players in his position worldwide. Owned by ${p.own}% of managers.</p></div>`:''}</li>`}).join('');
+ $('play').setAttribute('aria-disabled',S.pick.length<4);
+ $('play').textContent=S.pick.length<4?`Pick ${4-S.pick.length} more`:'Play the weekend';
+}
+const say=m=>{$('msg').textContent=m};
+$('s1').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.pos){pos=d.pos;say('');draw();document.querySelector(`[data-pos=${pos}]`).focus()}
+ else if(d.info){open=open===d.info?null:d.info;if(open&&!S.opened.includes(open))S.opened.push(open);draw();document.querySelector(`[data-info=${d.info}]`).focus()}
+ else if(d.drop){S.pick=S.pick.filter(i=>i!==d.drop);say('');draw()}
+ else if(d.add){const p=P[d.add];
+  if(S.pick.includes(d.add))S.pick=S.pick.filter(i=>i!==d.add),say('');
+  else if(S.pick.filter(i=>P[i].pos===p.pos).length===2)say('You already have 2 '+(p.pos==='MID'?'midfielders':'forwards')+'. Remove one first.');
+  else if(p.price>left()+1e-9){S.tried++;say(`${p.n} costs ${money(p.price)} and you have ${money(left())} left.`)}
+  else{S.pick.push(d.add);say('')}
+  draw();document.querySelector(`[data-add=${d.add}]`)?.focus()}
+};
+$('play').addEventListener('click',e=>{e.stopPropagation();if(S.pick.length<4){say('Pick 2 midfielders and 2 forwards first.');$('msg').scrollIntoView({block:'center'});return}
+ pickMs=Date.now()-t0;const L=S.pick.map(i=>P[i]).sort((a,b)=>points(b)-points(a));
+ S.total=Math.round(L.reduce((a,p)=>a+points(p),0)*10)/10;$('total').textContent=S.total.toFixed(1);
+ $('results').innerHTML=L.map(p=>{const f=(v)=>'+'+v.toFixed(1),row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;return `<div class="res"><div class="h"><span>${esc(p.n)}</span><span>${points(p).toFixed(1)}</span></div><dl>${row('Played 90 minutes','+2.0')}${p.g?row('Goal × '+p.m.toFixed(2),f((p.pos==='FWD'?4:5)*p.m)):''}${p.a?row('Assist × '+p.m.toFixed(2),f(3*p.m)):''}${p.r?row('Match rating bonus',f(p.r)):''}</dl></div>`}).join('');
+ const best=Object.values(P).filter(p=>!S.pick.includes(p.id)).sort((a,b)=>points(b)-points(a))[0];
+ $('missed').innerHTML=`<h2>One you left out</h2><div class="res"><div class="h"><span>${esc(best.n)}</span><span>${points(best).toFixed(1)}</span></div><p class="m s" style="margin:6px 0 0">${best.lg}. ${money(best.price)}.</p></div>`;
+ show(2)});
+$('ask').onclick=()=>show(3);
+const Q={q1:['Price','Form or stats','Age or story','The league or country','Guessed',"I didn't pick any"],q2:['Yes, one of them','Maybe','No'],q3:['Download it and invite friends','Download it','Wait and see','Ignore it']};
+for(const k in Q)$(k).innerHTML=Q[k].map((o,i)=>`<label class="o"><input type="radio" name="${k}" id="${k}-${i}" value="${esc(o)}" required>${esc(o)}</label>`).join('');
+$('q').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),n=S.pick.filter(i=>P[i].t==='small').length;
+ $('out').textContent=[`Pick four test, ${new Date().toLocaleDateString('en-GB')}`,`Smaller-league picks: ${n} of 4`,`Favourites picked: ${S.pick.filter(i=>P[i].t==='fav').length} of 2`,`Squad: ${S.pick.map(i=>`${P[i].n} (${P[i].lg.split(', ').pop()}, ${P[i].price.toFixed(1)})`).join('; ')}`,`Stats opened: ${S.opened.length} players, ${S.opened.filter(i=>P[i].t==='small').length} from smaller leagues`,`Blocked by budget: ${S.tried} times`,`Time to pick: ${Math.round(pickMs/1000)} s`,`Points: ${S.total.toFixed(1)}`,`Chose unknown players by: ${f.get('q1')}`,`Would watch or look up: ${f.get('q2')}`,`If it launched: ${f.get('q3')}`,`Confusing: ${$('note').value.trim()||'nothing noted'}`].join('\n');show(4)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').textContent);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('out'));$('copy').textContent='Selected. Press copy.'}setTimeout(()=>$('copy').textContent='Copy result',2500)};
+$('again').onclick=reset;reset();
+}
+</script>
+</body>
+</html>

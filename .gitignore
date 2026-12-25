@@ -1,0 +1,22 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+worker/coverage-raw/
+
+# Supabase
+supabase/.temp/
+supabase/.branches/
+
+# Flutter
+app/.dart_tool/
+app/build/
+app/.flutter-plugins*
+app/env/*.json
+!app/env/*.example.json
+*.jks
+key.properties
+google-services.json
+GoogleService-Info.plist

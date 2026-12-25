@@ -12,7 +12,9 @@ void main() {
     const invalid = [(2, 5, 3), (5, 1, 4), (3, 6, 1), (4, 4, 3), (5, 5, 0)];
 
     for (final (d, m, f) in valid) {
-      test('$d-$m-$f is valid', () => expect(isValidFormation(d, m, f), isTrue));
+      test('$d-$m-$f is valid', () {
+        expect(isValidFormation(d, m, f), isTrue);
+      });
     }
     for (final (d, m, f) in invalid) {
       test(

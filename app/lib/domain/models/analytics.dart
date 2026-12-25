@@ -17,10 +17,10 @@ abstract class PlayerAnalytics with _$PlayerAnalytics {
     required double valueScore,
   }) = _PlayerAnalytics;
 
+  factory PlayerAnalytics.fromJson(Map<String, dynamic> json) =>
+      _$PlayerAnalyticsFromJson(json);
+
   const PlayerAnalytics._();
 
   bool get hasPercentiles => minutesSample >= 450;
-
-  factory PlayerAnalytics.fromJson(Map<String, dynamic> json) =>
-      _$PlayerAnalyticsFromJson(json);
 }

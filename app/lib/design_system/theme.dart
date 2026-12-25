@@ -1,19 +1,31 @@
 import 'package:app/design_system/tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Minimal dark theme. P05 adds typography and components.
 ThemeData buildAppTheme() {
   const scheme = ColorScheme.dark(
     primary: AppColors.accent,
     onPrimary: AppColors.onAccent,
+    secondary: AppColors.rarityRare,
+    onSecondary: AppColors.base,
     surface: AppColors.surface,
     onSurface: AppColors.text,
+    onSurfaceVariant: AppColors.muted,
     error: AppColors.danger,
-    onError: AppColors.onAccent,
+    onError: AppColors.base,
     outline: AppColors.line,
   );
   return ThemeData(
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.base,
+    fontFamily: 'Barlow',
+    textTheme: const TextTheme(
+      displayMedium: AppText.score,
+      headlineSmall: AppText.title,
+      titleMedium: AppText.heading,
+      bodyLarge: AppText.body,
+      bodyMedium: AppText.body,
+      labelLarge: AppText.label,
+      labelSmall: AppText.micro,
+    ),
   );
 }

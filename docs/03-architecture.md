@@ -78,7 +78,14 @@ Facts read in December 2026. Confirm during the trial.
 1. **Written commercial permission.** The terms wording conflicts with the product being sold for commercial apps. Email Sportmonks in week 1 describing the app, the 30 leagues, cosmetics revenue and data caching. Do not launch on an assumption.
 2. **Coverage check.** Sportmonks' leagues endpoint returns [only the leagues in your subscription](https://docs.sportmonks.com/v3/endpoints-and-entities/endpoints/leagues/get-all-leagues), so start the trial on Growth with xG and select the 30 launch leagues first. Then pull the last 10 matches of all 30 leagues. Require ≥ 95% complete minutes and lineups and ≥ 90% ratings. Swap any league that fails (reserve list: Croatia, Czechia, Serbia, Chile, Ecuador, India).
 
-**Fallback:** API-Football Ultra with estimated xG for all leagues. Provider code sits behind one `ProviderClient` interface, so a switch touches one folder.
+**If Sportmonks says no**, in this order:
+
+1. **API-Football Ultra** with estimated xG for all leagues. Its terms also leave commercial clearance to you, so ask the same questions.
+2. **Transfermarkt, only under a written licence.** Its terms [forbid bots, scraping and other automated copying](https://hproxy.com/blog/proxies-for-transfermarkt) (section 11.1, quoted there; read the current terms before writing to them). Unofficial "Transfermarkt APIs" copy the same data, so they do not solve this. Do not add a scraper.
+
+   Even with a licence it could supply only squads, positions, ages, transfers and market values. It is not a source for the tackles, ratings, shots or live events that scoring needs, so it would sit beside a match-data provider, not replace one.
+
+Provider code sits behind one `ProviderClient` interface, so a switch touches one folder.
 
 ## 3.4 Ingestion pipeline
 

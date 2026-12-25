@@ -6,7 +6,7 @@ Scale: likelihood and impact from 1 (low) to 5 (high). This is planning input, n
 
 | ID | Risk | L | I | Score | Mitigation | Trigger to act |
 |---|---|---|---|---|---|---|
-| R1 | **Provider does not permit commercial use.** Sportmonks' terms page mentions personal and non-commercial use | 3 | 5 | **15** | Get written permission in week 1. Keep all provider code behind one interface. API-Football is the fallback, but its terms also grant no commercial rights | No written yes by 17 Jan |
+| R1 | **Provider does not permit commercial use.** Sportmonks' terms page mentions personal and non-commercial use | 3 | 5 | **15** | Get written permission in week 1. Keep all provider code behind one interface. Fallback order in D3 3.3: API-Football, then a licensed Transfermarkt feed for squads only. Never scrape | No written yes by 17 Jan |
 | R2 | **Claims over player names, club names or fixtures** by leagues, unions or players | 2 | 5 | 10 | Text names and factual statistics only. No photos, badges, kits, logos or suggestion of endorsement. Lawyer review of the UK, EU, US and Brazil before launch | Any legal letter |
 | R3 | **Solo developer overload or illness** | 4 | 4 | **16** | Gates and cut list in D7, buffers, runbook, weekly close resumes automatically. Name one person who can press "retry" | Two sprints late |
 | R4 | Data quality varies in small leagues | 4 | 4 | **16** | Coverage gate, per-league disabled metrics, reserve leagues, 24 h correction window | A league under 95% complete for 2 weeks |

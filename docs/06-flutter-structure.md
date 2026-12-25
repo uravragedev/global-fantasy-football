@@ -67,6 +67,7 @@ Versions were read in December 2026 from pub.dev pages or each project's source 
 
 | Package | Version seen | Purpose |
 |---|---|---|
+| material_ui | 1.14.x | Material widgets. Replaces `package:flutter/material.dart`, which Flutter has deprecated |
 | flutter_riverpod | 3.5.0 | State |
 | riverpod_annotation / riverpod_generator | 4.0.x | Provider code generation |
 | go_router | 18.2.1 | Routing |

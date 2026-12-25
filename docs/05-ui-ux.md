@@ -5,9 +5,9 @@
 1. **One question per screen.** Lineup answers "Is my team ready?". Market answers "Who should I buy?".
 2. **Player first, number second, table last.** A table is always one tap further away.
 3. **Show the reason.** Every point total, price change and block explains itself.
-4. **Night match.** Dark stands, a lit pitch, one warm floodlight colour for the thing to do next.
+4. **Blue and white.** Deep blue ground, brighter blue pitch, white for the thing to do next.
 
-**Visual direction:** a green-black base instead of plain grey, so the pitch feels lit from within. Amber marks actions and nothing else. No neon gradients, glass effects or glowing borders. Only Epic and Legendary cosmetics may use visual effects, so they feel earned.
+**Visual direction:** three steps of blue instead of grey or black, with white text and white main buttons. No neon gradients, glass effects or glowing borders. Only Epic and Legendary cosmetics may use visual effects, so they feel earned.
 
 ## 5.2 Design system
 
@@ -15,24 +15,25 @@
 
 | Token | Hex | Use | Contrast on `surface` |
 |---|---|---|---|
-| `base` | #0D1411 | App background | – |
-| `surface` | #16201B | Cards, sheets | – |
-| `raised` | #202D26 | Inputs, selected rows | – |
-| `line` | #5C6F64 | Input borders, focusable edges | 3.1:1 |
-| `text` | #F2F5F0 | Main text | 15.2:1 |
-| `muted` | #A9B5AD | Secondary text | 7.9:1 |
-| `faint` | #7F8D85 | Placeholders on `base` and `surface` only | 4.8:1 |
-| `accent` | #FFC247 | Primary action, captain, active tab | 10.4:1 |
-| `onAccent` | #0D1411 | Text on accent | 11.6:1 on accent |
-| `up` | #6FB1FF | Price rise, win, good percentile | 7.5:1 |
-| `down` | #FF9466 | Price fall, loss, poor percentile | 7.7:1 |
-| `danger` | #FF7A7A | Errors, red card | 6.6:1 |
-| `turf` | #4CC38A | Live now, player has played | 7.5:1 |
-| `pitch` | #1B4D35 | Default pitch | `text` on it 8.8:1 |
+| `base` | #0A2A66 | App background | – |
+| `surface` | #123A82 | Cards, sheets | – |
+| `raised` | #1B4A9C | Inputs, selected rows, secondary buttons | – |
+| `line` | #8FADE0 | Input borders, focusable edges | 4.7:1 |
+| `text` | #FFFFFF | Main text | 10.8:1 |
+| `muted` | #C6D6F2 | Secondary text | 7.3:1 |
+| `faint` | #B3C6E8 | Placeholders | 6.2:1 |
+| `accent` | #FFFFFF | Primary buttons, captain, active tab | 10.8:1 |
+| `onAccent` | #0A2A66 | Text on accent | 13.7:1 on accent |
+| `up` | #5EEAD4 | Price rise, win, good percentile | 7.3:1 |
+| `down` | #FFB48A | Price fall, loss, poor percentile | 6.2:1 |
+| `danger` | #FFABAB | Errors, red card | 6.0:1 |
+| `live` | #8CF5B5 | Live now, player has played | 8.1:1 |
+| `pitch` | #2A6AD4 | Default pitch | `text` on it 5.1:1 |
 
-- **Rise and fall are blue and orange, not green and red**, so red-green colour-blind users can tell them apart. An arrow and a sign always accompany the colour.
-- Rarity: Common `muted`, Rare `up`, Epic #C49BFF, Legendary `accent`, always with the rarity name.
-- MVP is dark only. Tokens are semantic, so a light theme can be added without touching widgets.
+- **Blue and white is the brand.** White fills mark the thing to do next; everything else is a shade of blue.
+- Teal and orange carry meaning only. They are readable with red-green colour blindness, and an arrow and a sign always accompany them.
+- Rarity: Common `muted`, Rare #9CCBFF, Epic #D6BEFF, Legendary #FFD166, always with the rarity name.
+- Tokens are semantic, so a white-background theme can be added without touching widgets.
 
 ### Typography
 
@@ -88,12 +89,12 @@
 ```
 
 - **No photos, badges or real kits.** Shirts are drawn from two colours and 8 patterns.
-- States: locked = small padlock and flat edge; live = `turf` dot plus minute; blank = 50% opacity and "No match"; unavailable = `down` corner with icon.
+- States: locked = small padlock and flat edge; live = `live` dot plus minute; blank = 50% opacity and "No match"; unavailable = `down` corner with icon.
 - Large card (profile, share image): avatar silhouette from `avatar_seed`, name, club, country code, position, price, three headline stats.
 
 ### Icons and motion
 
-- Phosphor icons, Regular, 24 px; Fill for the active tab. Every icon-only button has a semantic label.
+- Material Icons, outlined, 24 px; filled for the active tab. They ship with Flutter, so no extra package is needed. Every icon-only button has a semantic label.
 
 | Motion | Spec |
 |---|---|
@@ -101,7 +102,7 @@
 | Legal targets | Others dim to 40%, 150 ms |
 | Drop or swap | Cards travel to place, 220 ms ease-out, haptic medium |
 | Illegal drop | Returns in 220 ms; reason shown in snackbar |
-| Points change | Number rolls 400 ms; card outlines once in `turf` |
+| Points change | Number rolls 400 ms; card outlines once in `live` |
 | Screen change | Platform default |
 
 With Reduce Motion on, movement becomes a 100 ms fade.
@@ -334,7 +335,7 @@ Account (email, sign-in methods, export data, delete account), Notifications (pe
 
 ## 5.5 Accessibility
 
-- **Contrast:** 4.5:1 for text, 3:1 for controls. All pairs in 5.2 pass; do not use `faint` on `raised` (4.1:1).
+- **Contrast:** 4.5:1 for text, 3:1 for controls. All pairs in 5.2 pass on all three backgrounds, and a test checks them.
 - **Text scaling:** supported to 200%. Above 130%, pitch cards drop the opponent line and the lineup gains a list view.
 - **List view** of the lineup is available to everyone from the overflow menu, and is the default when a screen reader is on.
 - **Screen reader label:** "Mensah, forward, captain, 7.2 points, playing, 63 minutes."

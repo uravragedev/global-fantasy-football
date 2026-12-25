@@ -107,7 +107,11 @@ class PlayerPitchCard extends StatelessWidget {
               ),
               Text(
                 name,
-                style: AppText.micro.copyWith(fontWeight: FontWeight.w600),
+                style: AppText.micro.copyWith(
+                  fontWeight: FontWeight.w600,
+                  // Narrower letters keep more of the name at large text sizes.
+                  fontFamily: showsDetail ? null : 'Barlow Condensed',
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

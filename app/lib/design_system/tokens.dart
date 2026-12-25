@@ -36,7 +36,7 @@ abstract final class AppColors {
     Color(0xFFFFC9A6),
     Color(0xFFFF9F70),
   ];
-  static const onDifficulty = base;
+  static const Color onDifficulty = base;
 }
 
 abstract final class AppSpacing {
@@ -64,7 +64,7 @@ abstract final class AppMotion {
 
 /// Text styles from docs/05-ui-ux.md 5.2. Figures always line up.
 abstract final class AppText {
-  static const _figures = [FontFeature.tabularFigures()];
+  static const List<FontFeature> _figures = [FontFeature.tabularFigures()];
 
   static const score = TextStyle(
     fontFamily: 'Barlow Condensed',

@@ -66,6 +66,13 @@ class AppDriver {
   bool get hasLeftTheApp => platformCalls.contains('SystemNavigator.pop');
 
   Future<void> tap(String label) async {
+    if (find.text(label).evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        find.text(label),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+    }
     await tester.ensureVisible(find.text(label).first);
     await tester.tap(find.text(label).first);
     await tester.pumpAndSettle();

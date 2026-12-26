@@ -20,7 +20,7 @@ repo/
 │  │  │  └─ bootstrap.dart       # Supabase, Sentry, RevenueCat init
 │  │  ├─ core/
 │  │  │  ├─ config/              # Env, remote config
-│  │  │  ├─ session/             # signed out, needs a squad, ready
+│  │  │  ├─ session/             # account repository, session status, saved invite
 │  │  │  ├─ errors/              # AppFailure, RPC code mapping
 │  │  │  ├─ network/             # CdnClient, connectivity
 │  │  │  ├─ storage/             # Drift database, secure storage
@@ -88,7 +88,8 @@ Versions were read in December 2026 from pub.dev pages or each project's source 
 | app_links | 7.2.x | Invite links |
 | sentry_flutter | 10.x | Crash reports |
 | posthog_flutter | Latest stable | Product analytics |
-| flutter_secure_storage | Latest stable | Session storage |
+| shared_preferences | 2.5.x | Saved invite code. `supabase_flutter` also keeps the session in it |
+| flutter_secure_storage | Latest stable | Session storage. Decide before launch (see progress.md) |
 | intl, share_plus, connectivity_plus, haptic feedback (SDK) | Latest stable | Utilities |
 | Dev: build_runner, mocktail (1.0.x), patrol, very_good_analysis | Latest stable | Generation, tests, lints |
 

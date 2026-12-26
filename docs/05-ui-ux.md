@@ -147,6 +147,7 @@ flowchart TD
 |---|---|---|---|
 | `/welcome` | Onboarding | `/leagues` | League list |
 | `/sign-in` | Sign in | `/leagues/new` | Create or join |
+| `/welcome/profile` | Username and country | | |
 | `/squad/new` | Squad builder | `/leagues/:id` | League detail |
 | `/team/edit` | Edit squad | `/market/packs` | Packs and cards |
 | `/team` | Lineup and live | `/leagues/:id/rival/:squadId` | Rival lineup |
@@ -169,13 +170,16 @@ flowchart TD
 
 ```text
 [1] Sample pitch, three cards from Egypt, Japan, Colombia
-    "Find them before everyone else."            [Start]  I have an account
-[2] Continue with Apple / Google / Email     ☐ I am 16 or older
-[3] Username, country (from device, editable)
+    "Find them before everyone else."            [Start]  Look around first
+[2] Email, then a one-time code              ☐ I am 16 or older
+    (Apple and Google buttons are added later. New and returning users share this screen.)
+[3] Username, country (from the phone's language setting, editable, optional)
 [4] Pick 3 leagues you know  → used to seed the auto-picked squad
 ```
 
-- Browsing is allowed before sign-up; saving a squad needs an account.
+- Browsing is allowed before sign-up; saving a squad needs an account. Market, Discover, player profiles and compare are open to everyone. Any other screen leads to `/welcome`.
+- Without an account, the top bar shows "Sign in" instead of shop and settings.
+- Step 4 comes with the squad builder (P15).
 - If the user arrived by league link, the league name shows at the top throughout, and they join automatically after creating a squad.
 - Errors: username taken → 3 free suggestions. Under 16 → polite stop, nothing stored.
 

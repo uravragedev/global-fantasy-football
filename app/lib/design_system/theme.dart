@@ -16,6 +16,23 @@ ThemeData buildAppTheme() {
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.base,
     fontFamily: 'Barlow',
+    appBarTheme: const AppBarThemeData(
+      backgroundColor: AppColors.base,
+      foregroundColor: AppColors.text,
+      surfaceTintColor: Colors.transparent,
+      centerTitle: false,
+      titleTextStyle: AppText.title,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: AppColors.surface,
+      indicatorColor: AppColors.raised,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(color: _tabColor(states)),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => AppText.micro.copyWith(color: _tabColor(states)),
+      ),
+    ),
     textTheme: const TextTheme(
       displayMedium: AppText.score,
       headlineSmall: AppText.title,
@@ -27,3 +44,6 @@ ThemeData buildAppTheme() {
     ),
   );
 }
+
+Color _tabColor(Set<WidgetState> states) =>
+    states.contains(WidgetState.selected) ? AppColors.accent : AppColors.muted;

@@ -1680,7 +1680,7 @@ grant execute on function save_squad, open_pack, gameweek_pack_type_ids, refresh
 
 ## 4.5 API surface
 
-Calls go through `supabase_flutter`: `rpc()` for mutations, `from().select()` for reads allowed by RLS, and plain HTTPS GET for CDN snapshots.
+Calls go through `supabase_flutter`: `rpc()` for mutations, `from().select()` for reads allowed by RLS, and HTTPS GET for CDN snapshots, with a file pass in the `Authorization` header (D3 3.1).
 
 ### Mutations (RPC)
 
@@ -1726,6 +1726,15 @@ Calls go through `supabase_flutter`: `rpc()` for mutations, `from().select()` fo
 | `revenuecat-webhook` | RevenueCat, shared secret header | Upsert `purchases` by transaction id, grant or revoke `user_cosmetics`, set `season_passes.is_paid` |
 | `delete-account` | Signed-in user | Re-authenticate, revoke the Apple token, delete `auth.users` row (game data cascades) |
 | `export-my-data` | Signed-in user | JSON export of the user's rows |
+
+### File gate
+
+| Call | Returns | Errors |
+|---|---|---|
+| `POST /pass` | `{"pass": "...", "expires_at": "..."}` | 429 |
+| `GET /{file}` with `Authorization: Bearer <pass>` | The file | 401 no or expired pass, 404, 429 |
+
+The app asks for a new pass once after a 401. It never retries in a loop.
 
 ### CDN snapshot contracts
 

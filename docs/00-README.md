@@ -38,10 +38,11 @@ None has been checked for trademarks, domains or store conflicts. Do that before
 
 | Item | Status |
 |---|---|
-| SQL migrations and RPCs | Run on PostgreSQL 16; 51 behaviour checks passed. Not run on hosted Supabase |
+| SQL migrations and RPCs | Tests pass on Supabase's local database in CI. Not run on hosted Supabase |
 | Scoring examples and multipliers | Calculated in code |
 | Price examples and economy limits | Calculated; season simulated with synthetic players |
 | League strength and goals per match | Partly sourced, mostly estimates. Must be replaced with real data |
-| Dart code | Not compiled |
+| Dart code | Compiled and tested in CI on every pull request. Not tried on a real phone |
 | Costs | Supabase base plan and Sportmonks checked; other lines estimated |
+| Data rights | Sportmonks confirmed commercial use, our data files, and app plus website by email |
 | Legal position | Not reviewed by a lawyer |

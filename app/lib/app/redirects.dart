@@ -3,8 +3,10 @@ import 'package:app/core/session/session_controller.dart';
 abstract final class AppPaths {
   static const welcome = '/welcome';
   static const signIn = '/sign-in';
+  static const newProfile = '/welcome/profile';
   static const newSquad = '/squad/new';
   static const join = '/join';
+  static const settings = '/settings';
 
   static const team = '/team';
   static const market = '/market';
@@ -35,23 +37,51 @@ String keepInvite(String path, {required Uri from}) {
   return Uri(path: path, queryParameters: {'join': code}).toString();
 }
 
-/// Where to go instead of [uri], or null to stay.
-String? redirectFor(SessionStatus status, Uri uri) {
-  const signedOutPaths = {AppPaths.welcome, AppPaths.signIn};
+/// Screens that show no personal data, so they need no account.
+bool _isOpenToAll(String path) =>
+    path == AppPaths.market ||
+    path == AppPaths.discover ||
+    path.startsWith('/player/') ||
+    path.startsWith('/compare/');
+
+const _signedOutPaths = {AppPaths.welcome, AppPaths.signIn};
+
+/// Where to go instead of [uri], or null to stay. [savedInvite] is an invite
+/// from an earlier visit.
+String? redirectFor(SessionStatus status, Uri uri, {String? savedInvite}) {
+  final path = uri.path;
+  final code = inviteCodeIn(uri) ?? savedInvite;
+  String withInvite(String to) => code == null
+      ? to
+      : Uri(path: to, queryParameters: {'join': code}).toString();
+
   switch (status) {
+    // The app shows a start screen instead of the router.
+    case SessionStatus.loading:
+    case SessionStatus.unavailable:
+      return null;
     case SessionStatus.signedOut:
-      return signedOutPaths.contains(uri.path)
+    case SessionStatus.expired:
+      if (_signedOutPaths.contains(path) || _isOpenToAll(path)) return null;
+      return withInvite(
+        status == SessionStatus.expired ? AppPaths.signIn : AppPaths.welcome,
+      );
+    case SessionStatus.needsProfile:
+      return path == AppPaths.newProfile
           ? null
-          : keepInvite(AppPaths.welcome, from: uri);
+          : withInvite(AppPaths.newProfile);
     case SessionStatus.needsSquad:
-      return uri.path == AppPaths.newSquad
-          ? null
-          : keepInvite(AppPaths.newSquad, from: uri);
+      final isAllowed =
+          path == AppPaths.newSquad ||
+          path == AppPaths.settings ||
+          _isOpenToAll(path);
+      return isAllowed ? null : withInvite(AppPaths.newSquad);
     case SessionStatus.ready:
       final isOnboarding =
-          signedOutPaths.contains(uri.path) || uri.path == AppPaths.newSquad;
+          _signedOutPaths.contains(path) ||
+          path == AppPaths.newProfile ||
+          path == AppPaths.newSquad;
       if (!isOnboarding) return null;
-      final code = inviteCodeIn(uri);
       return code == null ? AppPaths.team : '${AppPaths.join}/$code';
   }
 }

@@ -8,38 +8,7 @@ import 'app_driver.dart';
 void main() {
   const ready = SessionStatus.ready;
 
-  group('sign-up', () {
-    testWidgets('leads from welcome to the team', (tester) async {
-      final app = AppDriver(tester);
-      await app.start();
-      expect(app.location, '/welcome');
-      await app.tap('Start');
-      expect(app.location, '/sign-in');
-      await app.tap('Continue with a test account');
-      expect(app.location, '/squad/new');
-      await app.tap('Use a test squad');
-      expect(app.location, '/team');
-    });
-
-    testWidgets('remembers an invite from a cold start', (tester) async {
-      final app = AppDriver(tester);
-      await app.start(link: '/join/ABCD1234');
-      expect(app.location, '/welcome?join=ABCD1234');
-      expect(find.text('ABCD1234'), findsOneWidget);
-      await app.tap('Start');
-      // Going back and forward keeps it too.
-      await app.pressBack();
-      expect(app.location, '/welcome?join=ABCD1234');
-      await app.tap('Start');
-      await app.tap('Continue with a test account');
-      await app.tap('Use a test squad');
-      expect(app.location, '/join/ABCD1234');
-      expect(find.text('ABCD1234'), findsOneWidget);
-      await app.pressBack();
-      expect(app.location, '/leagues');
-      expect(app.hasLeftTheApp, isFalse);
-    });
-
+  group('links and sign-out', () {
     testWidgets('a signed-in user opens an invite directly', (tester) async {
       final app = AppDriver(tester);
       await app.start(link: '/join/ABCD1234', status: ready);
@@ -60,6 +29,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(app.location, '/settings');
       await app.tap('Sign out');
+      expect(app.accounts.isSignedIn, isFalse);
       expect(app.location, '/welcome');
       expect(find.text('Settings'), findsNothing);
       await app.pressBack();

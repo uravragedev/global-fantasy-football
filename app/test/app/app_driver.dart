@@ -1,10 +1,15 @@
 import 'package:app/app/app.dart';
 import 'package:app/app/router.dart';
+import 'package:app/core/session/account_repository.dart';
+import 'package:app/core/session/invite_store.dart';
 import 'package:app/core/session/session_controller.dart';
+import 'package:app/design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../core/fakes.dart';
 
 /// Starts the whole app the way a phone does.
 class AppDriver {
@@ -12,18 +17,23 @@ class AppDriver {
 
   final WidgetTester tester;
   final List<String> platformCalls = [];
+  late FakeAccounts accounts;
+  FakeInvites invites = FakeInvites();
 
   Future<void> start({
     String link = '/',
     SessionStatus status = SessionStatus.signedOut,
     double height = 800,
     double textScale = 1,
+    FakeAccounts? withAccounts,
   }) async {
+    accounts = withAccounts ?? FakeAccounts(status: status);
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = Size(360, height);
     tester.platformDispatcher
       ..defaultRouteNameTestValue = link
+      ..localeTestValue = const Locale('en', 'US')
       ..textScaleFactorTestValue = textScale;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -37,8 +47,10 @@ class AppDriver {
     );
     await tester.pumpWidget(
       ProviderScope(
+        key: UniqueKey(), // a second start is a new app
         overrides: [
-          sessionControllerProvider.overrideWith(() => _TestSession(status)),
+          accountRepositoryProvider.overrideWithValue(accounts),
+          inviteStoreProvider.overrideWithValue(invites),
         ],
         child: const App(),
       ),
@@ -57,6 +69,21 @@ class AppDriver {
     await tester.ensureVisible(find.text(label).first);
     await tester.tap(find.text(label).first);
     await tester.pumpAndSettle();
+  }
+
+  Future<void> enter(String label, String text) async {
+    final field = find.descendant(
+      of: find.widgetWithText(AppTextField, label),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(field, text);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> requestCode({String email = 'ada@example.com'}) async {
+    await enter('Email', email);
+    await tap('I am 16 or older');
+    await tap('Send code');
   }
 
   Future<void> openTab(String label) async {
@@ -78,13 +105,4 @@ class AppDriver {
     container.read(appRouterProvider).go(location);
     await tester.pumpAndSettle();
   }
-}
-
-class _TestSession extends SessionController {
-  _TestSession(this.initial);
-
-  final SessionStatus initial;
-
-  @override
-  SessionStatus build() => initial;
 }

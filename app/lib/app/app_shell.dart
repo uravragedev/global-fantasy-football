@@ -42,7 +42,7 @@ class AppShell extends StatelessWidget {
       AppPaths.market => (
         l10n.tabMarket,
         Icons.storefront_outlined,
-        Icons.storefront,
+        Icons.store,
       ),
       AppPaths.discover => (
         l10n.tabDiscover,

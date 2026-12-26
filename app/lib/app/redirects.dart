@@ -13,7 +13,7 @@ abstract final class AppPaths {
   static const profile = '/profile';
 
   /// In the order of the tab bar.
-  static const tabs = [team, market, discover, leagues, profile];
+  static const List<String> tabs = [team, market, discover, leagues, profile];
 }
 
 final RegExp _inviteCode = RegExp(r'^[A-Za-z0-9]{8}$');

@@ -9,8 +9,9 @@
 | P05 Design system | Done on `p05-design-system`, in white and blue with a green pitch |
 | P06 Router and app shell | Done on `p06-app-shell`. Screens are placeholders; sign-in is simulated |
 | P07 Sign-in | Email code, onboarding and browsing done on `p07-sign-in`. Not tried with a real Supabase project. Apple and Google wait for developer accounts |
+| P10 Scoring engine | Done on `p10-scoring`. All golden vectors match. Uses test matches until P09 brings real ones |
 
-**Next:** try P07 with the staging project (docs/manual-tests.md). The Edit squad and Packs screens come in P13 and P29. P08 waits for the coverage check.
+**Next:** try P07 with the staging project (docs/manual-tests.md), and P08 after the coverage check. The Edit squad and Packs screens come in P13 and P29. P08 waits for the coverage check.
 
 **Decisions on 25 December 2026**
 - Free outfield mix instead of 2-5-5-3, with an Edit squad mode.
@@ -23,6 +24,14 @@
 - The data files become private, behind a file gate (docs/03 3.1). Built in P14.
 - Open: data for Colombia, South Korea, Egypt and South Africa (Q4).
 - The trial is 14 days, needs a card and is for new users only. Start it when the coverage script can be run the same day.
+
+**Decisions on 26 December 2026**
+- Shareable result card moves into the MVP (P31). Scout record comes as a pre-season update (P30), when there is spare time.
+- The free season-pass track is cut. Its 5 days were never in the capacity table, so this frees no time.
+
+**Open differences between docs and code**
+- `second_fixture_weight`, captain, triple captain, spotlight and hit values are fixed in the SQL functions. The config holds the same numbers but does not control them.
+- `docs/02` rounds half up. Postgres rounds a negative half away from zero, so a double gameweek with a negative total can differ by 0.1, for example -1.55 becomes -1.6 instead of -1.5.
 
 **Changes made while building**
 - An invite code travels through sign-up in the address (`?join=ABCD1234`) and is saved on the phone until the user can join.

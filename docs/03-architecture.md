@@ -65,7 +65,7 @@ Facts read in December 2026. Confirm during the trial.
 | xA, progressive carries, heat maps | No evidence of support | Not in the published player stat types |
 | Rate limits | 7,500 / 75,000 / 150,000 requests a day | 2,000 / 2,500 / 3,000 calls per entity per hour |
 | Price | $19 / $29 / $39 a month ([RapidAPI listing](https://rapidapi.com/api-sports/api/api-football/pricing)) | €29 / €99 / €249, plus xG Basic €19 / €69 / €99 |
-| Commercial rights | Terms grant no commercial rights over competitions; clearance is on you ([terms](https://www.api-football.com/terms)) | Terms page says material is for [personal and non-commercial use](https://www.sportmonks.com/terms-of-service/) |
+| Commercial rights | Terms grant no commercial rights over competitions; clearance is on you ([terms](https://www.api-football.com/terms)) | **Confirmed in writing** in December 2026 for our app, with storage. The [public terms](https://www.sportmonks.com/terms-of-service/) still say non-commercial, so keep the email |
 
 **Recommendation: Sportmonks Growth + xG Basic, €168 a month.**
 
@@ -73,12 +73,21 @@ Facts read in December 2026. Confirm during the trial.
 - Clearances and blocks are needed for the defensive bonus.
 - xG Basic delivers after full time, which is enough: xG feeds weekly prices, not live points.
 
+**What Sportmonks confirmed by email (December 2026):**
+
+- Growth with xG Basic may be used for the commercial app, including cosmetics revenue.
+- We may show scores, player statistics and our own fantasy points. We may not resell or redistribute the raw API data.
+- We may store the data, including past seasons. Showing the underlying data in public needs an active subscription.
+- No extra licence and no credit line are needed. Photos and logos are not covered and stay out of the app.
+
+The terms also mention making data available to third parties (Art. 6.2) and a single domain (Art. 5.6). Q12 and Q13 in D9 ask how these apply to our CDN files and to an app plus a website.
+
 **Two conditions before you pay:**
 
-1. **Written commercial permission.** The terms wording conflicts with the product being sold for commercial apps. Email Sportmonks in week 1 describing the app, the 30 leagues, cosmetics revenue and data caching. Do not launch on an assumption.
-2. **Coverage check.** Sportmonks' leagues endpoint returns [only the leagues in your subscription](https://docs.sportmonks.com/v3/endpoints-and-entities/endpoints/leagues/get-all-leagues), so start the trial on Growth with xG and select the 30 launch leagues first. Then pull the last 10 matches of all 30 leagues. Require ≥ 95% complete minutes and lineups and ≥ 90% ratings. Swap any league that fails (reserve list: Croatia, Czechia, Serbia, Chile, Ecuador, India).
+1. **Written commercial permission: done.** Keep a PDF of the email outside the repository.
+2. **Coverage check: open.** Sportmonks' leagues endpoint returns [only the leagues in your subscription](https://docs.sportmonks.com/v3/endpoints-and-entities/endpoints/leagues/get-all-leagues), so start the trial on Growth with xG and select the 30 launch leagues first. Then pull the last 10 matches of all 30 leagues. Require ≥ 95% complete minutes and lineups and ≥ 90% ratings. Swap any league that fails (reserve list: Croatia, Czechia, Serbia, Chile, Ecuador, India).
 
-**If Sportmonks says no**, in this order:
+**Fallback, if Sportmonks ever withdraws or fails the coverage check**, in this order:
 
 1. **API-Football Ultra** with estimated xG for all leagues. Its terms also leave commercial clearance to you, so ask the same questions.
 2. **Transfermarkt, only under a written licence.** Its terms [forbid bots, scraping and other automated copying](https://hproxy.com/blog/proxies-for-transfermarkt) (section 11.1, quoted there; read the current terms before writing to them). Unofficial "Transfermarkt APIs" copy the same data, so they do not solve this. Do not add a scraper.

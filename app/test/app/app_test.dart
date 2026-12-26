@@ -1,13 +1,14 @@
-import 'package:app/app/app.dart';
 import 'package:app/design_system/tokens.dart';
-import 'package:app/features/gallery/gallery_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_driver.dart';
+
 void main() {
-  testWidgets('staging opens the component gallery', (tester) async {
-    await tester.pumpWidget(const App());
-    expect(find.byType(GalleryScreen), findsOneWidget);
+  testWidgets('the app opens on a white welcome screen', (tester) async {
+    final app = AppDriver(tester);
+    await app.start();
+    expect(app.location, '/welcome');
     final context = tester.element(find.byType(Scaffold));
     expect(Theme.of(context).scaffoldBackgroundColor, AppColors.base);
   });

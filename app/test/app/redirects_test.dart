@@ -78,10 +78,10 @@ void main() {
     ]) {
       test('$bad is ignored', () {
         expect(inviteCodeIn(Uri.parse(bad)), isNull);
-        expect(redirectFor(SessionStatus.signedOut, Uri.parse(bad)), anyOf(
-          isNull,
-          '/welcome',
-        ));
+        expect(
+          redirectFor(SessionStatus.signedOut, Uri.parse(bad)),
+          anyOf(isNull, '/welcome'),
+        );
       });
     }
   });

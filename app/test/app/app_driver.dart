@@ -49,8 +49,7 @@ class AppDriver {
   ProviderContainer get container =>
       ProviderScope.containerOf(tester.element(find.byType(App)));
 
-  String get location =>
-      container.read(appRouterProvider).state.uri.toString();
+  String get location => container.read(appRouterProvider).state.uri.toString();
 
   bool get hasLeftTheApp => platformCalls.contains('SystemNavigator.pop');
 

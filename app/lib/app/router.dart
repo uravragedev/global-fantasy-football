@@ -180,10 +180,8 @@ GoRouter appRouter(Ref ref) {
       ),
       _screen(
         r'/compare/:playerId(\d+)/:otherId(\d+)',
-        (l10n, state) => PlaceholderScreen(
-          title: l10n.screenCompare,
-          backTo: AppPaths.team,
-        ),
+        (l10n, state) =>
+            PlaceholderScreen(title: l10n.screenCompare, backTo: AppPaths.team),
       ),
       _screen(
         '/watchlist',
@@ -201,10 +199,8 @@ GoRouter appRouter(Ref ref) {
       ),
       _screen(
         '/shop',
-        (l10n, state) => PlaceholderScreen(
-          title: l10n.screenShop,
-          backTo: AppPaths.profile,
-        ),
+        (l10n, state) =>
+            PlaceholderScreen(title: l10n.screenShop, backTo: AppPaths.profile),
       ),
       _screen(
         '/settings',

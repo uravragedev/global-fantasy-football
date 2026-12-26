@@ -260,7 +260,7 @@ Use a free uptime monitor with heartbeat URLs. "Page" means a phone push to the 
 | Flutter logic | flutter_test, mocktail | Lineup rules, transfer preview, live totals |
 | Flutter UI | Widget and golden tests | Pitch, player card, radar; at 1.0× and 2.0× text |
 | End to end | Patrol, 4 journeys | Sign up → squad; transfer; join league by link; buy (sandbox) |
-| Season replay | Script | Replays 10 past gameweeks and checks the invariants in D2 2.12 |
+| Season replay | Script | Replays 10 past gameweeks and checks the invariants in D2 2.13 |
 | Load | k6 | Manifest and RPCs at 200 requests a second |
 
 The season replay catches more real bugs than any other test here. Build it early (D7, sprint 5).

@@ -4,14 +4,12 @@ import 'package:material_ui/material_ui.dart';
 ThemeData buildAppTheme() {
   const scheme = ColorScheme.light(
     primary: AppColors.accent,
-    onPrimary: AppColors.onAccent,
     secondary: AppColors.rarityRare,
     onSecondary: AppColors.base,
     surface: AppColors.surface,
     onSurface: AppColors.text,
     onSurfaceVariant: AppColors.muted,
     error: AppColors.danger,
-    onError: AppColors.base,
     outline: AppColors.line,
   );
   return ThemeData(

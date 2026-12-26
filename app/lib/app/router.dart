@@ -16,7 +16,8 @@ part 'router.g.dart';
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
   final session = ref.read(sessionControllerProvider.notifier);
-  final router = GoRouter(
+  late final GoRouter router;
+  router = GoRouter(
     initialLocation: AppPaths.team,
     redirect: (context, state) =>
         redirectFor(ref.read(sessionControllerProvider), state.uri),
@@ -28,9 +29,8 @@ GoRouter appRouter(Ref ref) {
           title: l10n.screenWelcome,
           detail: inviteCodeIn(state.uri),
           actionLabel: l10n.start,
-          onAction: () => ref
-              .read(appRouterProvider)
-              .go(keepInvite(AppPaths.signIn, from: state.uri)),
+          onAction: () =>
+              router.go(keepInvite(AppPaths.signIn, from: state.uri)),
         ),
       ),
       _screen(

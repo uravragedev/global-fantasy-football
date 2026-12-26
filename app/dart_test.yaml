@@ -1,0 +1,4 @@
+tags:
+  # Image comparisons. Fonts render slightly differently on each system, so
+  # these run on Linux in CI only.
+  golden:

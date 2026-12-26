@@ -27,8 +27,8 @@ abstract class LivePlayerScore with _$LivePlayerScore {
   }) = _LivePlayerScore;
 
   factory LivePlayerScore.fromRow(List<dynamic> row) => LivePlayerScore(
-        points: (row[0] as num).toDouble(),
-        minutes: (row[1] as num).toInt(),
-        fixturesPlayed: (row[2] as num).toInt(),
-      );
+    points: (row[0] as num).toDouble(),
+    minutes: (row[1] as num).toInt(),
+    fixturesPlayed: (row[2] as num).toInt(),
+  );
 }

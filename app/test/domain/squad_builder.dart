@@ -1,8 +1,8 @@
 import 'package:app/domain/models/enums.dart';
 import 'package:app/domain/models/squad.dart';
 
-final now = DateTime.utc(2027, 8, 14, 12);
-final past = now.subtract(const Duration(hours: 1));
+final DateTime now = DateTime.utc(2027, 8, 14, 12);
+final DateTime past = now.subtract(const Duration(hours: 1));
 
 /// 4-4-2. Player IDs equal their slot (1-15) and every club is different.
 /// Slot 10 is captain and slot 6 is vice-captain.

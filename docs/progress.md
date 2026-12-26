@@ -29,10 +29,6 @@
 - Shareable result card moves into the MVP (P31). Scout record comes as a pre-season update (P30), when there is spare time.
 - The free season-pass track is cut. Its 5 days were never in the capacity table, so this frees no time.
 
-**Open differences between docs and code**
-- `second_fixture_weight`, captain, triple captain, spotlight and hit values are fixed in the SQL functions. The config holds the same numbers but does not control them.
-- `docs/02` rounds half up. Postgres rounds a negative half away from zero, so a double gameweek with a negative total can differ by 0.1, for example -1.55 becomes -1.6 instead of -1.5.
-
 **Changes made while building**
 - An invite code travels through sign-up in the address (`?join=ABCD1234`) and is saved on the phone until the user can join.
 - The sign-in session is kept by `supabase_flutter` in shared_preferences, its default. `docs/06` names flutter_secure_storage for this. That package is not approved yet; decide before launch.

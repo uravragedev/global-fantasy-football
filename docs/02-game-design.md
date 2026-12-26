@@ -274,7 +274,7 @@ A simulation of 14,470 players used the same talent spread in every league. It f
 Stored in `scoring_configs.config`. The engine takes this object as input and contains no hard-coded values.
 
 - `disabled_metrics` maps a league code to the lines its data cannot support, for example `{"COL1": ["defensive_actions"]}`.
-- `second_fixture_weight`, `captain`, `triple_captain`, `spotlight` and `hit` are applied in SQL (D4), where the same values are still written into the functions. Changing them here alone has no effect. See progress.md.
+- `second_fixture_weight`, `captain`, `triple_captain`, `spotlight` and `hit` are applied in SQL, which reads them from the same config (`scoring_rules` in D4).
 
 ```json
 {

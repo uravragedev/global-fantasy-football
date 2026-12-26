@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { expect } from 'vitest';
+import { configV1 } from '../../packages/engine/test/gameDesign.ts';
 
 export const DATABASE_URL =
   process.env['DATABASE_URL'] ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
@@ -87,7 +88,8 @@ export class Harness {
     await this.rows(`insert into seasons (name, status, starts_at, long_stop_at)
       values ('Test', 'active', now(), now() + interval '300 days')`);
     await this.rows(
-      `insert into scoring_configs (version, config, is_active) values (1, '{}', true)`,
+      `insert into scoring_configs (version, config, is_active) values (1, $1, true)`,
+      JSON.stringify(configV1),
     );
     await this.rows(`insert into leagues (id, provider_id, code, name, country_code, confederation,
       tier, strength, goals_per_match, attack_mult, defence_mult) values

@@ -7,7 +7,7 @@ Scale: likelihood and impact from 1 (low) to 5 (high). This is planning input, n
 | ID | Risk | L | I | Score | Mitigation | Trigger to act |
 |---|---|---|---|---|---|---|
 | R1 | **Provider withdraws or limits commercial use.** Permission was given by email in December 2026, but the public terms still say non-commercial | 1 | 5 | 5 | Keep the email as a PDF. Keep the subscription active while the app shows its data. Keep all provider code behind one interface. Fallback order in D3 3.3: API-Football, then a licensed Transfermarkt feed for squads only. Never scrape | Any change to the terms, or a notice from Sportmonks |
-| R22 | **CDN files count as redistributing raw data.** Anyone who finds the address could download them | 2 | 4 | 8 | Ask Sportmonks (Q12). Publish only the fields a screen needs, with our own IDs and points, never raw provider responses | Sportmonks objects, or bulk downloads appear in the CDN logs |
+| R22 | **Our data files are copied in bulk.** Sportmonks allows them only for our app | 2 | 3 | 6 | Private bucket behind the file gate (D3 3.1). Publish only the fields a screen needs, with our own IDs and points, never raw provider responses | Sportmonks objects, or bulk downloads appear in the gate logs |
 | R2 | **Claims over player names, club names or fixtures** by leagues, unions or players | 2 | 5 | 10 | Text names and factual statistics only. No photos, badges, kits, logos or suggestion of endorsement. Lawyer review of the UK, EU, US and Brazil before launch | Any legal letter |
 | R3 | **Solo developer overload or illness** | 4 | 4 | **16** | Gates and cut list in D7, buffers, runbook, weekly close resumes automatically. Name one person who can press "retry" | Two sprints late |
 | R4 | Data quality varies in small leagues | 4 | 4 | **16** | Coverage gate, per-league disabled metrics, reserve leagues, 24 h correction window | A league under 95% complete for 2 weeks |
@@ -59,8 +59,8 @@ Provider image links do not include a licence to use the images. Do not use them
 | Q8 | Do Egypt and other late-finishing leagues end before 3 July 2028? | Developer | July 2027 | The long stop applies |
 | Q9 | Are global rewards subject to prize-promotion rules? | Lawyer | May | Cosmetics have no cash value and cannot be transferred; publish short rules |
 | Q11 | Are free, earned random packs acceptable in every launch country? | Lawyer | May | Switch packs off in that country |
-| Q12 | May our own app load processed statistics from files on our CDN? | You ask Sportmonks | Before the first public files | Keep files on staging only |
-| Q13 | Does one subscription cover the app and its website? | You ask Sportmonks | Before the website shows data | The website shows no Sportmonks data |
+| Q12 | May our own app load processed statistics from files on our CDN? | You | **Answered: yes, if only our app uses them** | – |
+| Q13 | Does one subscription cover the app and its website? | You | **Answered: yes, as one product** | – |
 | Q10 | Who answers support during the first four gameweeks? | You | July | Developer, 1 hour a day, with canned replies |
 
 ## 9.4 Requirement check

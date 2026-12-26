@@ -18,8 +18,9 @@
 - Following a league needs a new table. Propose it in P22; it is not in the database yet.
 
 **Sportmonks, December 2026**
-- Commercial use and storage confirmed by email (docs/03 3.3).
-- Open: CDN files (Q12), app plus website (Q13), and data for Colombia, South Korea, Egypt and South Africa (Q4).
+- Commercial use, storage, our own data files, and app plus website confirmed by email (docs/03 3.3).
+- The data files become private, behind a file gate (docs/03 3.1). Built in P14.
+- Open: data for Colombia, South Korea, Egypt and South Africa (Q4).
 - The trial is 14 days, needs a card and is for new users only. Start it when the coverage script can be run the same day.
 
 **Changes made while building**

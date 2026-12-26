@@ -44,5 +44,5 @@ None has been checked for trademarks, domains or store conflicts. Do that before
 | League strength and goals per match | Partly sourced, mostly estimates. Must be replaced with real data |
 | Dart code | Compiled and tested in CI on every pull request. Not tried on a real phone |
 | Costs | Supabase base plan and Sportmonks checked; other lines estimated |
-| Data rights | Sportmonks confirmed commercial use by email. Two details open (D9 Q12, Q13) |
+| Data rights | Sportmonks confirmed commercial use, our data files, and app plus website by email |
 | Legal position | Not reviewed by a lawyer |

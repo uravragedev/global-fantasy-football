@@ -100,10 +100,9 @@ void main() {
         ]).problems,
         {TransferProblem.composition},
       );
-      expect(
-        edit(buildSquad(), [(outId: 12, incoming: forward())]).problems,
-        {TransferProblem.composition},
-      );
+      expect(edit(buildSquad(), [(outId: 12, incoming: forward())]).problems, {
+        TransferProblem.composition,
+      });
     });
 
     test('rejects a player who can no longer be picked', () {
@@ -116,8 +115,12 @@ void main() {
     });
 
     test('charges the card price and allows three card players', () {
-      SquadPlayer signed(SquadPlayer p) => p.copyWith(cardMarketPriceTenths: 60);
-      final pair = (outId: 15, incoming: forward(price: 78, cardDiscountPct: 11));
+      SquadPlayer signed(SquadPlayer p) =>
+          p.copyWith(cardMarketPriceTenths: 60);
+      final pair = (
+        outId: 15,
+        incoming: forward(price: 78, cardDiscountPct: 11),
+      );
       final two = buildSquad(edit: {2: signed, 3: signed});
       final three = buildSquad(edit: {2: signed, 3: signed, 4: signed});
       expect(edit(two, [pair]).isAllowed, isTrue);

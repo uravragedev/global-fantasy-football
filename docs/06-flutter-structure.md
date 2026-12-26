@@ -43,7 +43,7 @@ repo/
 ├─ packages/engine/              # TypeScript: scoring, pricing, analytics (pure)
 ├─ worker/                       # TypeScript: provider client, jobs, publisher
 ├─ supabase/
-│  ├─ migrations/                # 0001–0011 from D4
+│  ├─ migrations/                # 0001–0012 from D4
 │  ├─ functions/                 # Edge Functions
 │  └─ tests/
 └─ .github/workflows/

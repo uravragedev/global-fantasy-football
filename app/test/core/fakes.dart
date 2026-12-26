@@ -18,6 +18,7 @@ class FakeAccounts implements AccountRepository {
   /// Thrown once by the next call.
   String? failNext;
   final Set<String> takenNames = {};
+  bool canSuggest = true;
   final List<String> calls = [];
   final StreamController<void> _ended = StreamController.broadcast();
 
@@ -49,6 +50,13 @@ class FakeAccounts implements AccountRepository {
       throw const AppFailure(FailureCodes.usernameTaken);
     }
     serverStatus = SessionStatus.needsSquad;
+  }
+
+  @override
+  Future<List<String>> suggestUsernames(String taken) async {
+    _call('suggestUsernames $taken');
+    if (!canSuggest) throw const AppFailure(FailureCodes.offline);
+    return ['${taken}101', '${taken}202', '${taken}303'];
   }
 
   @override

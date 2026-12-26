@@ -206,6 +206,13 @@ void main() {
     });
   });
 
+  test('asks the server for free usernames', () async {
+    await signIn();
+    answer('/rest/v1/rpc/suggest_usernames', 200, ['ada101', 'ada202']);
+    expect(await accounts.suggestUsernames('ada'), ['ada101', 'ada202']);
+    expect(jsonDecode(requests.last.body), {'p_username': 'ada'});
+  });
+
   test('signs out on the phone even when the server is away', () async {
     await signIn();
     var ended = 0;

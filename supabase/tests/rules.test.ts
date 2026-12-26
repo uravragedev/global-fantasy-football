@@ -598,6 +598,57 @@ describe('private leagues', () => {
   });
 });
 
+describe('sign-up', () => {
+  const insert = `insert into profiles (user_id, username, is_16_plus) values ($1, $2, $3)`;
+  const suggest = async (taken: string) =>
+    (await h.rows<{ name: string }>('select suggest_usernames($1) name', taken)).map((r) => r.name);
+
+  it('refuses a profile without the 16+ confirmation', async () => {
+    const id = '00000000-0000-4000-8000-000000000001';
+    await h.rows('insert into auth.users (id) values ($1)', id);
+    await h.actAs(id);
+    await h.rows('set local role authenticated');
+    await h.expectError('profiles_must_be_16_plus', insert, id, 'young', false);
+    await h.expectError(
+      'profiles_must_be_16_plus',
+      'insert into profiles (user_id, username) values ($1, $2)',
+      id,
+      'silent',
+    );
+    await h.rows(insert, id, 'grown_up', true);
+    await h.rows('reset role');
+  });
+
+  it('suggests three free and valid names', async () => {
+    for (const taken of ['ada', 'A'.repeat(20), 'a-b c']) {
+      const names = await suggest(taken);
+      expect(new Set(names).size).toBe(3);
+      for (const name of names) expect(name).toMatch(/^[A-Za-z0-9_]{3,20}$/);
+    }
+    expect(await suggest('')).toEqual([]);
+    expect(await suggest('é!')).toEqual([]);
+  });
+
+  it('never suggests a used name, in any letter case', async () => {
+    await h.rows(`insert into auth.users (id)
+      select ('00000000-0000-4000-9000-' || lpad(n::text, 12, '0'))::uuid from generate_series(100, 999) n`);
+    // Leaves only ada500 free among the names with three digits.
+    await h.rows(`insert into profiles (user_id, username, is_16_plus)
+      select ('00000000-0000-4000-9000-' || lpad(n::text, 12, '0'))::uuid, 'ADA' || n, true
+      from generate_series(100, 999) n where n <> 500`);
+    const names = await suggest('ada');
+    expect(names[0]).toBe('ada500');
+    expect(names.slice(1).every((name) => /^ada\d{4}$/.test(name))).toBe(true);
+    expect(names).toHaveLength(3);
+  });
+
+  it('gives suggestions to signed-in users only', async () => {
+    await h.rows('set local role anon');
+    await h.expectError('permission denied', 'select suggest_usernames($1)', 'ada');
+    await h.rows('reset role');
+  });
+});
+
 describe('row-level security', () => {
   it('is enabled on every public table', async () => {
     expect(

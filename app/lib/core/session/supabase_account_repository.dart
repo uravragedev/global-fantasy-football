@@ -59,6 +59,17 @@ class SupabaseAccountRepository implements AccountRepository {
   }
 
   @override
+  Future<List<String>> suggestUsernames(String taken) async {
+    final names = await _guard(
+      () => _client.rpc<List<dynamic>>(
+        'suggest_usernames',
+        params: {'p_username': taken},
+      ),
+    );
+    return names.cast<String>();
+  }
+
+  @override
   Future<SessionStatus> loadStatus() async {
     if (!await _hasProfile()) return SessionStatus.needsProfile;
     final squads = await _guard(

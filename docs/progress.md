@@ -3,7 +3,7 @@
 | Prompt | Status on 26 December 2026 |
 |---|---|
 | P01 Scaffold | Done for Android. iOS staging and production schemes need a Mac |
-| P02 Database | Done. Migrations 0010 and 0011 add flexible squads, coins and packs |
+| P02 Database | Done. Migrations 0010 and 0011 add flexible squads, coins and packs. 0012 adds free username suggestions and enforces 16+ |
 | P03 Domain models and rules | Done. Compiled and tested in CI |
 | P04 CI and coverage check | CI done. Sportmonks allows commercial use. The real coverage result waits for a trial token |
 | P05 Design system | Done on `p05-design-system`, in white and blue with a green pitch |
@@ -27,8 +27,6 @@
 **Changes made while building**
 - An invite code travels through sign-up in the address (`?join=ABCD1234`) and is saved on the phone until the user can join.
 - The sign-in session is kept by `supabase_flutter` in shared_preferences, its default. `docs/06` names flutter_secure_storage for this. That package is not approved yet; decide before launch.
-- Username suggestions are not checked for being free, because no function in the database can answer that. Proposed: a function `suggest_usernames` in a new migration.
-- The database accepts a profile without the 16+ confirmation; only the app enforces it. Proposed: a check in the same migration.
 - The onboarding notice shows the invite code, not the league name. Reading the name before joining needs a new function. Propose it in P20.
 - Player, compare, watchlist, leaderboards, shop, settings and invites open on top of the tabs. All other screens keep the tab bar.
 - `SquadPlayer.isLeagueDormant` added, because the transfer preview needs it for relief transfers.

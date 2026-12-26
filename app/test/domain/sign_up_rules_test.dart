@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:app/domain/country_codes.dart';
 import 'package:app/domain/rules/sign_up_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,17 +18,6 @@ void main() {
     }
     for (final bad in ['', 'a', 'a@b', '@b.co', 'a b@c.co', 'a@@b.co']) {
       expect(isValidEmail(bad), isFalse, reason: bad);
-    }
-  });
-
-  test('suggestions are three different valid names', () {
-    for (var seed = 0; seed < 200; seed++) {
-      for (final taken in ['abc', 'a' * 20]) {
-        final names = suggestUsernames(taken, Random(seed));
-        expect(names.toSet(), hasLength(3));
-        expect(names.every(isValidUsername), isTrue);
-        expect(names, isNot(contains(taken)));
-      }
     }
   });
 

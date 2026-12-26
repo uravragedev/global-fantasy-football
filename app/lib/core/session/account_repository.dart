@@ -19,6 +19,9 @@ abstract interface class AccountRepository {
   /// Safe to repeat after a lost connection.
   Future<void> createProfile({required String username, String? countryCode});
 
+  /// Up to three free names close to [taken].
+  Future<List<String>> suggestUsernames(String taken);
+
   /// What the signed-in user still has to do.
   Future<SessionStatus> loadStatus();
 
@@ -52,6 +55,9 @@ class UnconfiguredAccountRepository implements AccountRepository {
     required String username,
     String? countryCode,
   }) async => throw _failure;
+
+  @override
+  Future<List<String>> suggestUsernames(String taken) async => throw _failure;
 
   @override
   Future<SessionStatus> loadStatus() async => throw _failure;

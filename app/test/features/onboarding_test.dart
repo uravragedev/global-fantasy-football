@@ -129,6 +129,20 @@ void main() {
       expect(app.location, '/squad/new');
     });
 
+    testWidgets('that is taken is explained without suggestions too', (
+      tester,
+    ) async {
+      final app = await open(tester);
+      app.accounts
+        ..takenNames.add('ada')
+        ..canSuggest = false;
+      await app.enter('Username', 'ada');
+      await app.tap('Continue');
+      expect(find.text('That username is taken.'), findsOneWidget);
+      expect(find.text('Try one of these:'), findsNothing);
+      expect(find.text('Continue'), findsOneWidget);
+    });
+
     testWidgets('that breaks the rule is not sent', (tester) async {
       final app = await open(tester);
       await app.enter('Username', 'a b');

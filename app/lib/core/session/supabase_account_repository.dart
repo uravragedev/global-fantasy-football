@@ -30,7 +30,8 @@ class SupabaseAccountRepository implements AccountRepository {
 
   @override
   Future<void> verifyCode(String email, String code) => _guard(
-    () => _client.auth.verifyOTP(email: email, token: code, type: OtpType.email),
+    () =>
+        _client.auth.verifyOTP(email: email, token: code, type: OtpType.email),
   );
 
   @override

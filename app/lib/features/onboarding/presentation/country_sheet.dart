@@ -33,7 +33,8 @@ class _CountrySheetState extends State<_CountrySheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final countries = [
-      for (final code in countryCodes) (code: code, name: l10n.countryName(code)),
+      for (final code in countryCodes)
+        (code: code, name: l10n.countryName(code)),
     ]..sort((a, b) => a.name.compareTo(b.name));
     return Padding(
       padding: EdgeInsets.only(
@@ -44,10 +45,7 @@ class _CountrySheetState extends State<_CountrySheet> {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: AppTextField(
-              label: l10n.countrySearch,
-              controller: _search,
-            ),
+            child: AppTextField(label: l10n.countrySearch, controller: _search),
           ),
           Expanded(
             child: ValueListenableBuilder(

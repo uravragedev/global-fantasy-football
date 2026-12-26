@@ -34,15 +34,13 @@ class OnboardingPage extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [
-              Semantics(
-                header: true,
-                child: Text(title, style: AppText.title),
-              ),
+              Semantics(header: true, child: Text(title, style: AppText.title)),
               const SizedBox(height: AppSpacing.sm),
               if (inviteCode != null) ...[
                 Notice(
-                  message: AppLocalizations.of(context)
-                      .inviteNotice(inviteCode!),
+                  message: AppLocalizations.of(
+                    context,
+                  ).inviteNotice(inviteCode!),
                 ),
                 const SizedBox(height: AppSpacing.md),
               ],

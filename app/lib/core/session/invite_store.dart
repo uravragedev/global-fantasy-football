@@ -33,6 +33,7 @@ class PreferencesInviteStore implements InviteStore {
   String? get code => _preferences.getString(key);
 
   @override
-  Future<void> save(String? code) =>
-      code == null ? _preferences.remove(key) : _preferences.setString(key, code);
+  Future<void> save(String? code) => code == null
+      ? _preferences.remove(key)
+      : _preferences.setString(key, code);
 }

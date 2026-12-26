@@ -7,8 +7,9 @@
 | P03 Domain models and rules | Done. Compiled and tested in CI |
 | P04 CI and coverage check | CI done. Coverage script needs a Sportmonks token for the real result |
 | P05 Design system | Done on `p05-design-system`, in white and blue with a green pitch |
+| P06 Router and app shell | Done on `p06-app-shell`. Screens are placeholders; sign-in is simulated |
 
-**Next:** P06 router and app shell, then P07 sign-in. The Edit squad and Packs screens come in P13 and P29. P08 waits for Sportmonks.
+**Next:** P07 sign-in, which needs a Supabase project and Apple and Google developer accounts. The Edit squad and Packs screens come in P13 and P29. P08 waits for Sportmonks.
 
 **Decisions on 25 December 2026**
 - Free outfield mix instead of 2-5-5-3, with an Edit squad mode.
@@ -17,6 +18,9 @@
 - Following a league needs a new table. Propose it in P22; it is not in the database yet.
 
 **Changes made while building**
+- An invite code travels through sign-up in the address (`?join=ABCD1234`). It is lost if the app is fully closed before sign-up ends. P07 should store it.
+- `docs/05` lets people browse before they sign up; P06 sends everyone who is signed out to Welcome. Decide in P07.
+- Player, compare, watchlist, leaderboards, shop, settings and invites open on top of the tabs. All other screens keep the tab bar.
 - `SquadPlayer.isLeagueDormant` added, because the transfer preview needs it for relief transfers.
 - `SwapProblem.spotlight` added, to match the `SPOTLIGHT_PLAYER` error in `save_lineup`.
 - `material_ui` replaced `package:flutter/material.dart`, which Flutter has deprecated.

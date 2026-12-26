@@ -44,7 +44,7 @@ bool _isOpenToAll(String path) =>
     path.startsWith('/player/') ||
     path.startsWith('/compare/');
 
-const _signedOutPaths = {AppPaths.welcome, AppPaths.signIn};
+const Set<String> _signedOutPaths = {AppPaths.welcome, AppPaths.signIn};
 
 /// Where to go instead of [uri], or null to stay. [savedInvite] is an invite
 /// from an earlier visit.

@@ -58,6 +58,7 @@ void main() {
     answers = {};
     requests = [];
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    // ignore: cascade_invocations, the callback is long
     server.listen((request) async {
       requests.add((
         path: request.uri.path,

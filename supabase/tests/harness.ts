@@ -22,8 +22,16 @@ export class Harness {
     const tables = await client.query<{ tablename: string }>(
       `select tablename from pg_tables where schemaname = 'public'`,
     );
+    const config = await client.query<{ value: unknown }>(
+      `select value from app_config where key = 'packs'`,
+    );
     const list = tables.rows.map((r) => `public."${r.tablename}"`).join(', ');
     await client.query(`truncate ${list} restart identity cascade`);
+    // Tests use the pack settings that the migration ships.
+    await client.query(
+      `insert into app_config (key, is_public, value) values ('packs', true, $1)`,
+      [JSON.stringify(config.rows[0]?.value)],
+    );
     return new Harness(client);
   }
 

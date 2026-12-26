@@ -12,13 +12,9 @@ enum SwapProblem {
   spotlight,
 }
 
+/// Each line has one to five starters. Together they make ten.
 bool isValidFormation(int def, int mid, int fwd) =>
-    def >= 3 &&
-    def <= 5 &&
-    mid >= 2 &&
-    mid <= 5 &&
-    fwd >= 1 &&
-    fwd <= 3 &&
+    [def, mid, fwd].every((count) => count >= 1 && count <= 5) &&
     def + mid + fwd == 10;
 
 SquadPlayer _find(Squad squad, int playerId) =>

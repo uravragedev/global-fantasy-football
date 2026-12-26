@@ -2,41 +2,41 @@ import 'package:flutter/painting.dart';
 
 /// Colour tokens from docs/05-ui-ux.md 5.2. The only file with raw hex values.
 abstract final class AppColors {
-  static const base = Color(0xFF0A2A66);
-  static const surface = Color(0xFF123A82);
-  static const raised = Color(0xFF1B4A9C);
-  static const line = Color(0xFF8FADE0);
-  static const text = Color(0xFFFFFFFF);
-  static const muted = Color(0xFFC6D6F2);
-  static const faint = Color(0xFFB3C6E8);
+  static const base = Color(0xFFFFFFFF);
+  static const surface = Color(0xFFEEF4FF);
+  static const raised = Color(0xFFDCE8FD);
+  static const line = Color(0xFF6480B3);
+  static const text = Color(0xFF0B1F4B);
+  static const muted = Color(0xFF4A5E87);
+  static const faint = Color(0xFF52668F);
 
-  /// Main actions, the captain and the active tab: white on blue.
-  static const accent = Color(0xFFFFFFFF);
-  static const onAccent = Color(0xFF0A2A66);
+  /// Main actions, the captain and the active tab: blue on white.
+  static const accent = Color(0xFF1452CC);
+  static const onAccent = Color(0xFFFFFFFF);
 
-  static const up = Color(0xFF5EEAD4);
-  static const down = Color(0xFFFFB48A);
-  static const danger = Color(0xFFFFABAB);
-  static const live = Color(0xFF8CF5B5);
+  static const up = Color(0xFF00705F);
+  static const down = Color(0xFFB23C00);
+  static const danger = Color(0xFFC0272D);
+  static const live = Color(0xFF0A7440);
 
-  static const pitch = Color(0xFF2A6AD4);
-  static const pitchLine = Color(0x66FFFFFF);
-  static const shadow = Color(0x99000000);
-  static const shirtShade = Color(0x33000000);
+  static const pitch = Color(0xFF3A9E5E);
+  static const pitchLine = Color(0x80FFFFFF);
+  static const shadow = Color(0x660B1F4B);
+  static const shirtShade = Color(0x24000000);
 
-  static const rarityRare = Color(0xFF9CCBFF);
-  static const rarityEpic = Color(0xFFD6BEFF);
-  static const rarityLegendary = Color(0xFFFFD166);
+  static const rarityRare = Color(0xFF1452CC);
+  static const rarityEpic = Color(0xFF7A35C4);
+  static const rarityLegendary = Color(0xFF8A5200);
 
   /// Fixture difficulty 1 (easy) to 5 (hard). Dark text on every step.
   static const List<Color> difficulty = [
-    Color(0xFF5EEAD4),
-    Color(0xFFA9DBFF),
-    Color(0xFFD3DDEE),
-    Color(0xFFFFC9A6),
-    Color(0xFFFF9F70),
+    Color(0xFF7FE3CF),
+    Color(0xFFB9E3FF),
+    Color(0xFFDDE4F0),
+    Color(0xFFFFD0B0),
+    Color(0xFFFFA67A),
   ];
-  static const Color onDifficulty = base;
+  static const Color onDifficulty = text;
 }
 
 abstract final class AppSpacing {

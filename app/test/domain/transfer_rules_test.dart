@@ -11,6 +11,7 @@ IncomingPlayer forward({
   int price = 60,
   Position position = Position.fwd,
   bool isSelectable = true,
+  int? cardDiscountPct,
   DateTime? locksAt,
 }) => IncomingPlayer(
   playerId: id,
@@ -18,6 +19,7 @@ IncomingPlayer forward({
   clubId: clubId,
   priceTenths: price,
   isSelectable: isSelectable,
+  cardDiscountPct: cardDiscountPct,
   locksAt: locksAt,
 );
 
@@ -45,6 +47,88 @@ void main() {
         expect(squad.players[9].sellPriceTenths, expected);
       });
     }
+  });
+
+  group('card players', () {
+    test('cost the discounted price, rounded to 0.1M', () {
+      expect(cardPriceTenths(100, 11), 89);
+      expect(cardPriceTenths(61, 5), 58); // 57.95
+      expect(cardPriceTenths(50, 15), 43); // 42.5 rounds up
+    });
+
+    for (final (current, expected) in const [
+      (100, 89), // no change, no profit
+      (103, 90),
+      (95, 84),
+      (5, 0),
+    ]) {
+      test('signed at 89 with a market price of 100, now $current', () {
+        final squad = buildSquad(
+          edit: {
+            10: (p) => p.copyWith(
+              purchasePriceTenths: 89,
+              cardMarketPriceTenths: 100,
+              currentPriceTenths: current,
+            ),
+          },
+        );
+        expect(squad.players[9].sellPriceTenths, expected);
+      });
+    }
+  });
+
+  group('squad edit', () {
+    TransferPreview edit(Squad squad, List<TransferPair> pairs) =>
+        previewTransfers(squad, pairs, now, isSquadEdit: true);
+
+    test('may change position at the normal cost', () {
+      final result = edit(buildSquad(freeTransfers: 1), [
+        (outId: 15, incoming: forward(position: Position.def)),
+        (
+          outId: 11,
+          incoming: forward(id: 101, clubId: 101, position: Position.mid),
+        ),
+      ]);
+      expect(result.isAllowed, isTrue);
+      expect(result.kinds, [TransferKind.free, TransferKind.hit]);
+    });
+
+    test('must keep exactly two goalkeepers', () {
+      expect(
+        edit(buildSquad(), [
+          (outId: 15, incoming: forward(position: Position.gk)),
+        ]).problems,
+        {TransferProblem.composition},
+      );
+      expect(
+        edit(buildSquad(), [(outId: 12, incoming: forward())]).problems,
+        {TransferProblem.composition},
+      );
+    });
+
+    test('rejects a player who can no longer be picked', () {
+      expect(
+        edit(buildSquad(), [
+          (outId: 15, incoming: forward(isSelectable: false)),
+        ]).problems,
+        {TransferProblem.unavailable},
+      );
+    });
+
+    test('charges the card price and allows three card players', () {
+      SquadPlayer signed(SquadPlayer p) => p.copyWith(cardMarketPriceTenths: 60);
+      final pair = (outId: 15, incoming: forward(price: 78, cardDiscountPct: 11));
+      final two = buildSquad(edit: {2: signed, 3: signed});
+      final three = buildSquad(edit: {2: signed, 3: signed, 4: signed});
+      expect(edit(two, [pair]).isAllowed, isTrue);
+      expect(edit(two, [pair]).bankAfterTenths, 1); // 10 + 60 - 69
+      expect(edit(three, [pair]).problems, {TransferProblem.cardLimit});
+      // One card player may replace another.
+      expect(
+        edit(three, [(outId: 4, incoming: pair.incoming)]).isAllowed,
+        isTrue,
+      );
+    });
   });
 
   group('cost', () {

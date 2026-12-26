@@ -96,6 +96,14 @@ class _ShirtPainter extends CustomPainter {
         const Rect.fromLTRB(26, 0, 44, 44),
         Paint()..color = AppColors.shirtShade,
       )
+      // Keeps a white shirt visible on a light card.
+      ..drawPath(
+        outline,
+        Paint()
+          ..color = AppColors.line
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      )
       ..restore();
   }
 

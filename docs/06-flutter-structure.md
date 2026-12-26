@@ -29,7 +29,7 @@ repo/
 │  │  │  └─ rules/               # lineup_rules, transfer_rules, live_total
 │  │  ├─ features/
 │  │  │  ├─ auth/  onboarding/  squad_builder/  team/  market/  player/
-│  │  │  ├─ discover/  leagues/  leaderboards/  shop/  profile/  settings/
+│  │  │  ├─ discover/  packs/  leagues/  leaderboards/  shop/  profile/  settings/
 │  │  │  └─ <feature>/
 │  │  │     ├─ data/             # repository
 │  │  │     ├─ application/      # notifiers
@@ -40,7 +40,7 @@ repo/
 ├─ packages/engine/              # TypeScript: scoring, pricing, analytics (pure)
 ├─ worker/                       # TypeScript: provider client, jobs, publisher
 ├─ supabase/
-│  ├─ migrations/                # 0001–0009 from D4
+│  ├─ migrations/                # 0001–0011 from D4
 │  ├─ functions/                 # Edge Functions
 │  └─ tests/
 └─ .github/workflows/
@@ -160,6 +160,7 @@ abstract class SquadPlayer with _$SquadPlayer {
     required int slot, // 1-11 starters, 12 bench GK, 13-15 bench
     required bool isEligible,
     @Default(false) bool isLeagueDormant, // league in break or ended
+    int? cardMarketPriceTenths, // market price when signed with a card
     DateTime? locksAt, // null = no fixture this gameweek
   }) = _SquadPlayer;
 
@@ -170,9 +171,14 @@ abstract class SquadPlayer with _$SquadPlayer {
   bool isLockedAt(DateTime now) =>
       isEligible && locksAt != null && !now.isBefore(locksAt!);
 
-  int get sellPriceTenths => currentPriceTenths <= purchasePriceTenths
-      ? currentPriceTenths
-      : purchasePriceTenths + (currentPriceTenths - purchasePriceTenths) ~/ 2;
+  bool get isCardPlayer => cardMarketPriceTenths != null;
+
+  int get sellPriceTenths {
+    final change =
+        currentPriceTenths - (cardMarketPriceTenths ?? purchasePriceTenths);
+    final value = purchasePriceTenths + (change > 0 ? change ~/ 2 : change);
+    return value < 0 ? 0 : value;
+  }
 }
 
 @freezed
@@ -276,9 +282,7 @@ import '../models/squad.dart';
 enum SwapProblem { sameZone, locked, goalkeeperOnly, formation, spotlight }
 
 bool isValidFormation(int def, int mid, int fwd) =>
-    def >= 3 && def <= 5 &&
-    mid >= 2 && mid <= 5 &&
-    fwd >= 1 && fwd <= 3 &&
+    [def, mid, fwd].every((count) => count >= 1 && count <= 5) &&
     def + mid + fwd == 10;
 
 /// Returns null when the swap is legal. Mirrors save_lineup in D4.

@@ -3,12 +3,18 @@
 | Prompt | Status on 25 December 2026 |
 |---|---|
 | P01 Scaffold | Done for Android. iOS staging and production schemes need a Mac |
-| P02 Database | Done. Tests pass on Supabase's local database in CI |
+| P02 Database | Done. Migrations 0010 and 0011 add flexible squads, coins and packs |
 | P03 Domain models and rules | Done. Compiled and tested in CI |
 | P04 CI and coverage check | CI done. Coverage script needs a Sportmonks token for the real result |
-| P05 Design system | Done on `p05-design-system`, in blue and white |
+| P05 Design system | Done on `p05-design-system`, in white and blue with a green pitch |
 
-**Next:** P06 router and app shell, then P07 sign-in. P08 waits for Sportmonks.
+**Next:** P06 router and app shell, then P07 sign-in. The Edit squad and Packs screens come in P13 and P29. P08 waits for Sportmonks.
+
+**Decisions on 25 December 2026**
+- Free outfield mix instead of 2-5-5-3, with an Edit squad mode.
+- White backgrounds, blue accents, green pitch.
+- Packs open only with earned coins. Nothing in that system is sold.
+- Following a league needs a new table. Propose it in P22; it is not in the database yet.
 
 **Changes made while building**
 - `SquadPlayer.isLeagueDormant` added, because the transfer preview needs it for relief transfers.

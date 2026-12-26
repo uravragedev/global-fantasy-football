@@ -31,7 +31,7 @@ None has been checked for trademarks, domains or store conflicts. Do that before
 1. **Players lock one by one at kickoff**, not at a weekly deadline (D2 2.2).
 2. **Small leagues get a small boost, 1.00 to 1.08.** Simulation shows a large one would push top-league players out (D2 2.5).
 3. **Shared data goes through a CDN**, so cost barely grows with users (D3 3.1).
-4. **No photos, badges or loot boxes, ever** (D9 9.2).
+4. **No photos or badges, and no paid random packs, ever.** Packs open only with coins earned by playing; coins can't be bought (D2 2.12, D9 9.2).
 5. **Week 1 is a data-rights check, not coding** (D7 M0).
 
 ## What was tested, and what was not

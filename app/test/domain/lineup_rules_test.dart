@@ -1,3 +1,4 @@
+import 'package:app/domain/models/enums.dart';
 import 'package:app/domain/rules/lineup_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,9 +8,13 @@ void main() {
   group('isValidFormation', () {
     const valid = [
       (3, 4, 3), (3, 5, 2), (4, 3, 3), (4, 4, 2), //
-      (4, 5, 1), (5, 2, 3), (5, 3, 2), (5, 4, 1),
+      (4, 5, 1), (5, 2, 3), (5, 3, 2), (5, 4, 1), //
+      (2, 5, 3), (5, 1, 4), (1, 5, 4), (1, 4, 5), (2, 3, 5), (4, 1, 5),
     ];
-    const invalid = [(2, 5, 3), (5, 1, 4), (3, 6, 1), (4, 4, 3), (5, 5, 0)];
+    const invalid = [
+      (3, 6, 1), (4, 4, 3), (5, 5, 0), (0, 5, 5), //
+      (6, 2, 2), (2, 2, 6), (3, 3, 3), (-1, 6, 5),
+    ];
 
     for (final (d, m, f) in valid) {
       test('$d-$m-$f is valid', () {
@@ -48,8 +53,19 @@ void main() {
     });
 
     test('blocks an invalid formation', () {
+      // 4-5-1, then a sixth midfielder, then the only forward.
+      final squad = applySwap(
+        buildSquad(edit: {13: (p) => p.copyWith(position: Position.mid)}),
+        11,
+        14,
+      );
+      expect(checkSwap(squad, 5, 13, now), SwapProblem.formation);
+      expect(checkSwap(squad, 10, 13, now), SwapProblem.formation);
+    });
+
+    test('allows two defenders', () {
       final threeAtTheBack = applySwap(buildSquad(), 5, 14);
-      expect(checkSwap(threeAtTheBack, 4, 15, now), SwapProblem.formation);
+      expect(checkSwap(threeAtTheBack, 4, 15, now), isNull);
     });
 
     test('blocks a locked player from the moment of kickoff', () {

@@ -97,7 +97,7 @@ Provider code sits behind one `ProviderClient` interface, so a switch touches on
 | `poll_live` | Every 60 s while any match is live | One in-play call with events and lineup stats, all leagues |
 | `sync_final` | Full time +10 min, +2 h, +12 h, +24 h | Full stats, xG, ratings; the later passes catch corrections |
 | `close_gameweek` | Mon 10:00 | See 3.6 |
-| `finalise_gameweek` | Tue 10:00 | Auto-subs, H2H, themed leagues, leaderboards |
+| `finalise_gameweek` | Tue 10:00 | Auto-subs, H2H, themed leagues, leaderboards, then `award_gameweek_coins` |
 | `refresh_standings` | Daily 04:00 | Provisional totals without auto-subs |
 | `compute_analytics` | Daily 05:00 | Percentiles, form, roles, player files |
 | `grant_rewards` | Daily 06:00 | Leagues that finished |
@@ -155,7 +155,7 @@ Each step is a `job_runs` row keyed `close_gameweek:{gameweek_id}:{step}`, so a 
 4. Check price output against the limits in D2 2.10. On failure, keep old prices and alert.
 5. Write `player_prices` and `players.current_price` in one transaction.
 6. Update league `activity`; call `grant_relief_transfers` for newly dormant leagues.
-7. `roll_gameweek(from, to)`.
+7. `refresh_pack_pools(to)`, then `roll_gameweek(from, to)`.
 8. Publish catalogue, discovery and manifest. The market is open again.
 
 A match still running at 10:00 keeps scoring for its own gameweek. If the process passes 60 minutes, the manifest shows a maintenance banner and the developer is paged.
@@ -279,10 +279,10 @@ The season replay catches more real bugs than any other test here. Build it earl
 
 **Apple**
 - [ ] Sign in with Apple offered beside Google
-- [ ] Age-rating questionnaire: Gambling **No**, Simulated Gambling **No**, Loot Boxes **No**, messaging answered accurately
+- [ ] Age-rating questionnaire: Gambling **No**, Simulated Gambling **No**, Loot Boxes: read the form's own definition and answer for **earned** random packs (nothing random is sold), messaging answered accurately
 - [ ] Privacy labels match the SDKs actually included
 - [ ] Small Business Program enrolment complete
-- [ ] Review note explains scoring, free entry and cosmetic-only rewards
+- [ ] Review note explains scoring, free entry, cosmetic-only purchases, and that coins and packs cannot be bought
 
 **Google**
 - [ ] Data Safety form, IARC rating, target audience 16+

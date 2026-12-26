@@ -5,9 +5,9 @@
 1. **One question per screen.** Lineup answers "Is my team ready?". Market answers "Who should I buy?".
 2. **Player first, number second, table last.** A table is always one tap further away.
 3. **Show the reason.** Every point total, price change and block explains itself.
-4. **Blue and white.** Deep blue ground, brighter blue pitch, white for the thing to do next.
+4. **White, blue and green.** White ground, blue for the thing to do next, green only for the pitch.
 
-**Visual direction:** three steps of blue instead of grey or black, with white text and white main buttons. No neon gradients, glass effects or glowing borders. Only Epic and Legendary cosmetics may use visual effects, so they feel earned.
+**Visual direction:** white backgrounds, two pale blues for cards and inputs, navy text and blue main buttons. No neon gradients, glass effects or glowing borders. Only Epic and Legendary cosmetics may use visual effects, so they feel earned.
 
 ## 5.2 Design system
 
@@ -15,25 +15,26 @@
 
 | Token | Hex | Use | Contrast on `surface` |
 |---|---|---|---|
-| `base` | #0A2A66 | App background | – |
-| `surface` | #123A82 | Cards, sheets | – |
-| `raised` | #1B4A9C | Inputs, selected rows, secondary buttons | – |
-| `line` | #8FADE0 | Input borders, focusable edges | 4.7:1 |
-| `text` | #FFFFFF | Main text | 10.8:1 |
-| `muted` | #C6D6F2 | Secondary text | 7.3:1 |
-| `faint` | #B3C6E8 | Placeholders | 6.2:1 |
-| `accent` | #FFFFFF | Primary buttons, captain, active tab | 10.8:1 |
-| `onAccent` | #0A2A66 | Text on accent | 13.7:1 on accent |
-| `up` | #5EEAD4 | Price rise, win, good percentile | 7.3:1 |
-| `down` | #FFB48A | Price fall, loss, poor percentile | 6.2:1 |
-| `danger` | #FFABAB | Errors, red card | 6.0:1 |
-| `live` | #8CF5B5 | Live now, player has played | 8.1:1 |
-| `pitch` | #2A6AD4 | Default pitch | `text` on it 5.1:1 |
+| `base` | #FFFFFF | App background | – |
+| `surface` | #EEF4FF | Cards, sheets | – |
+| `raised` | #DCE8FD | Inputs, selected rows, secondary buttons | – |
+| `line` | #6480B3 | Input borders, focusable edges | 3.6:1 |
+| `text` | #0B1F4B | Main text | 14.5:1 |
+| `muted` | #4A5E87 | Secondary text | 5.9:1 |
+| `faint` | #52668F | Placeholders | 5.2:1 |
+| `accent` | #1452CC | Primary buttons, captain, active tab | 6.1:1 |
+| `onAccent` | #FFFFFF | Text on accent | 6.8:1 on accent |
+| `up` | #00705F | Price rise, win, good percentile | 5.5:1 |
+| `down` | #B23C00 | Price fall, loss, poor percentile | 5.4:1 |
+| `danger` | #C0272D | Errors, red card | 5.3:1 |
+| `live` | #0A7440 | Live now, player has played | 5.3:1 |
+| `pitch` | #3A9E5E | Default pitch | `text` on it 4.8:1 |
 
-- **Blue and white is the brand.** White fills mark the thing to do next; everything else is a shade of blue.
+- **Blue and white is the brand.** Blue fills mark the thing to do next.
 - Teal and orange carry meaning only. They are readable with red-green colour blindness, and an arrow and a sign always accompany them.
-- Rarity: Common `muted`, Rare #9CCBFF, Epic #D6BEFF, Legendary #FFD166, always with the rarity name.
-- Tokens are semantic, so a white-background theme can be added without touching widgets.
+- Rarity: Common `muted`, Rare #1452CC, Epic #7A35C4, Legendary #8A5200, always with the rarity name.
+- Shirts have a thin `line` outline, so a white shirt stays visible.
+- Tokens are semantic, so a dark theme can be added without touching widgets.
 
 ### Typography
 
@@ -54,7 +55,7 @@
 
 - Spacing: 4, 8, 12, 16, 24, 32, 48. Screen margin 16; between sections 32.
 - Radius: 6 for chips and inputs, 12 for cards, 20 for bottom sheets.
-- Elevation is shown by a lighter surface, not shadow. The only shadow is under a card being dragged.
+- Elevation is shown by a bluer surface, not shadow. The only shadow is under a card being dragged.
 - Touch targets: 48 × 48 minimum. Pitch cards are 64 × 84 on a 360-wide phone.
 
 ### Components
@@ -75,6 +76,8 @@
 | `EmptyState` | icon, one sentence, one action |
 | `SkeletonBlock` | row, card, chart |
 | `CosmeticTile` | owned, equipped, for sale, earnable, locked |
+| `PackTile` | can open, not enough coins, weekly limit reached |
+| `PlayerCardTile` | common, rare, epic, legendary; ready, already owned |
 
 ### Player card
 
@@ -125,6 +128,8 @@ flowchart TD
   Team --> BD[Points breakdown]
   Team --> Chips[Chips sheet]
   Market --> Filters
+  Team --> ES[Edit squad]
+  Market --> PK[Packs and cards]
   Market --> TR[Transfer review]
   Market --> PP
   Discover --> PP[Player profile]
@@ -143,6 +148,7 @@ flowchart TD
 | `/welcome` | Onboarding | `/leagues` | League list |
 | `/sign-in` | Sign in | `/leagues/new` | Create or join |
 | `/squad/new` | Squad builder | `/leagues/:id` | League detail |
+| `/team/edit` | Edit squad | `/market/packs` | Packs and cards |
 | `/team` | Lineup and live | `/leagues/:id/rival/:squadId` | Rival lineup |
 | `/market` | Market | `/leaderboards` | Leaderboards |
 | `/market/review` | Transfer review | `/profile` | Profile |
@@ -179,7 +185,7 @@ flowchart TD
  Build your squad                      12 / 15
  Bank 14.5M  ▓▓▓▓▓▓▓▓▓▓▓░░
  ┌──────────── pitch ────────────┐
- │        [FWD] [ + ] [FWD]      │
+ │   [FWD] [ + ] [FWD] [ + ] [ + ]│
  │   [MID] [MID] [ + ] [MID] [MID]│
  │   [DEF] [DEF] [DEF] [DEF] [DEF]│
  │          [GK]  [ + ]          │
@@ -187,6 +193,7 @@ flowchart TD
  [ Auto-fill the rest ]      [ Continue ]
 ```
 
+- Every line has five places. Any mix of 13 outfield players is fine; ten start and three are on the bench.
 - Tapping `+` opens the market as a sheet, filtered to that position and the money left per open slot.
 - **Auto-fill** always returns a legal squad with ≥ 4 players from tiers C–E. This teaches the idea without a tutorial.
 - Continue stays enabled; if the squad is incomplete it says what is missing.
@@ -210,7 +217,9 @@ flowchart TD
 
 - One screen, two modes. **Lineup** shows opponent and price; **Points** shows live score. It opens in Points when any starter has kicked off.
 - **Drag** (long press 180 ms) to a legal slot, or **tap, then tap the target**. The second method is required for accessibility and is not a hidden fallback.
-- During a drag, legal targets stay bright. Dropping on an illegal one explains why: "You need at least 3 defenders."
+- During a drag, legal targets stay bright. Dropping on an illegal one explains why: "You need at least 1 defender."
+- **Score:** the total is labelled "Your points" with "pts" beside it, then the average and the rank. Tapping it opens the sum: starters, captain, chip and hits.
+- **Edit squad** button: opens a draft of the same pitch with five places per line. The user adds, moves and removes players freely. A summary shows what is still missing, the cost and the money left; Save applies everything at once.
 - Tap a card: sheet with Make captain, Vice, Player profile, Transfer out.
 - Changes save after 800 ms. "Saved" appears near the title. On `STALE_VERSION`: "Your team changed on another device" and a reload.
 - Points mode, tap a card → breakdown:
@@ -244,6 +253,8 @@ flowchart TD
 
 - Filters: league, tier, confederation, price range, age, minutes share, availability, **unlocked only (default on)**, fits my budget. Active filters show as removable chips.
 - Sort: form, value, price, expected points, ownership (low first available), xG, xA est.
+- Filter **"Leagues I don't follow"** hides every league the user follows.
+- **Next fixtures** in the player profile are a list, not a coloured strip: gameweek, full opponent name, home or away, and difficulty in words ("Very easy" to "Very hard") beside the colour. The strip (`FixtureTicker`) is kept for comparing players.
 - Runs on the local catalogue (Drift). No server call per keystroke.
 - Transfer flow: choose who leaves → list filters to position and budget → **Review**:
 
@@ -329,9 +340,29 @@ Account (email, sign-in methods, export data, delete account), Notifications (pe
 
 ### 12. Discover
 
+- **From leagues you don't follow** comes first: the best player under 9M in each of six leagues the user has not marked as followed. "Leagues I follow" edits the list.
 - Three rows: **Rising Stars** (age ≤ 21, highest form gain), **Best Value** (form ÷ price, ≥ 270 recent minutes), **Hidden Gems** (ownership < 2%, expected points in top 10% of position, one per league).
 - Each card carries one plain sentence, built from a template: "19-year-old winger in Norway. 4 goals in 5, owned by 0.4%."
 - One pick each day at the top, chosen by rule, never sold.
+
+### 13. Packs and cards (in Market)
+
+```text
+ Market   [ Players | Packs ]          ◎ 100 coins
+ This gameweek's packs              3 left to open
+ ┌ South America ───────────────── 3 cards ┐
+ │ 3 of the best players inside            │
+ │ [ Open for 100 coins ]   Chances        │
+ └─────────────────────────────────────────┘
+ Next gameweek: Asia Pacific, North America, Europe big five
+ Your cards  2
+```
+
+- The coin balance on Team opens this screen. "How to earn" explains the three sources. **There is no way to buy coins.**
+- **Chances** lists the chance and discount of each rarity, and every player in the pack. It is reachable before opening.
+- Cards turn over one by one; Reduce Motion shows all three at once. No near-miss effects, countdowns or "try again" prompts.
+- A card shows the market price, the card price and one action: Sign. If the user owns the player: "Already in your squad".
+- States: not enough coins → how many are missing; three opened → "Opens again next gameweek"; offline → cards readable, opening disabled.
 
 ## 5.5 Accessibility
 

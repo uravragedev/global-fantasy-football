@@ -6,13 +6,17 @@ This document is the single source of truth for rules. The engine (`packages/eng
 
 | Rule | Value |
 |---|---|
-| Squad | 15 players: 2 GK, 5 DEF, 5 MID, 3 FWD |
+| Squad | 15 players: 2 GK and any 13 outfield players |
 | Budget | 100.0M, fixed for everyone |
 | Club limit | Max 3 players per real-world club |
 | League limit | None. A limit would force diversity instead of rewarding it |
-| Formations | 3-4-3, 3-5-2, 4-3-3, 4-4-2, 4-5-1, 5-2-3, 5-3-2, 5-4-1 |
+| Formations | Goalkeeper plus 10 outfield starters. Each line (DEF, MID, FWD) has 1 to 5 |
 | Bench | Slot 12 = GK; slots 13–15 = outfield, in substitution order |
 | Squads per user | One per season, used in every league |
+
+**Why the mix is free:** it gives more room for tactics and stays balanced. In a simulation the best free-mix squad scored 0.07% more than the best 2-5-5-3 squad, and nine shapes came within about 5% of the best (invented player data; repeat with real data in sprint 5).
+
+**Edit squad:** the Team screen has an Edit squad mode with five places in every line. The user can change several players and positions, then saves once. Each new player costs one transfer. The rules are checked when saving, not at each step.
 
 **Auto-substitution** (runs once, when the gameweek is finalised)
 1. Take starters with 0 minutes, in slot order.
@@ -41,7 +45,7 @@ Global football has no quiet hour, so one weekly deadline would always fall duri
 |---|---|
 | Free transfers | +2 per gameweek, bank up to 5 |
 | Extra transfers | −4 points each |
-| Selling price | Purchase price + 50% of profit, rounded down to 0.1M. Losses are taken in full |
+| Selling price | Purchase price + 50% of profit, rounded down to 0.1M. Losses are taken in full. Card players: see 2.12 |
 | First gameweek | Unlimited changes to unlocked players |
 | Joining mid-week | Any player can be picked. Players already locked score from the next gameweek |
 | Relief transfers | When a league goes dormant (2.3), one per affected player, max 3 held; usable only on dormant-league players |
@@ -512,9 +516,68 @@ Percentile-based fair values are the main anti-inflation tool: if everyone impro
 | Celebrations | 2 | Plays when your player scores |
 
 - **Split:** 6 starter, 16 earned, 18 shop.
-- No random boxes, no trading, no resale, no expiry on owned items.
+- Cosmetics are never random. No trading, no resale, no expiry on owned items.
 
-## 2.12 Invariants (assert in tests)
+## 2.12 Coins and packs
+
+Coins are **earned by playing and are never sold**. Packs and cards are not sold either, so no payment can affect gameplay.
+
+### Earning coins
+
+```text
+gameweek_coins = round((50 + 100 * share_of_managers_beaten) * coin_rate)
+```
+
+| Source | Coins |
+|---|---|
+| New squad | 100, enough for one pack |
+| Gameweek finalised | 50 to 150, by the formula above |
+| Head-to-head win | 20, once a gameweek however many leagues the user is in |
+
+- `coin_rate` is 1.0. It is the one number to change if coins feel too slow or too fast.
+- An average manager earns about 105 coins a gameweek, or about one pack.
+- Coins are paid once, after the gameweek is final. Later corrections do not take them back.
+
+### Packs
+
+- **100 coins for 3 player cards.** At most 3 packs a gameweek.
+- Nine regional packs cover all 30 leagues. Three are open each gameweek, in a fixed order, so each returns every third gameweek.
+
+| Pack | Leagues |
+|---|---|
+| South America | BRA1, ARG1, COL1 |
+| Nordic | SWE1, NOR1, DEN1 |
+| Africa and Gulf | EGY1, RSA1, KSA1 |
+| Asia Pacific | JPN1, KOR1, AUS1 |
+| North America | USA1, MEX1 |
+| Europe big five | ENG1, ESP1, ITA1, GER1, FRA1 |
+| Central Europe | GER2, POL1, AUT1, SUI1 |
+| Atlantic Europe | POR1, NED1, BEL1, SCO1, ENG2 |
+| Aegean | TUR1, GRE1 |
+
+- **Who is inside:** the 60% most expensive players of the region who can be picked. Leagues in a break are left out. Price follows expected points, so this is the most wanted group.
+
+| Rarity | Chance per card | Place in the pool | Discount |
+|---|---|---|---|
+| Common | 60% | The rest | 5% |
+| Rare | 27% | Next 30% | 8% |
+| Epic | 10% | Next 17% | 11% |
+| Legendary | 3% | Top 8% | 15% |
+
+- **Guarantee:** after five packs without an Epic or better, the sixth contains one.
+- **No duplicates:** a card is never for a player the user owns or already holds. If nobody is left in a rarity, the user gets 15, 30, 80 or 200 coins instead.
+- The app shows the chances and every player in a pack before it is opened. They are the same for everyone.
+
+### Cards
+
+- A card lets the user sign that player below his market price. He still needs to fit the budget and costs a normal transfer.
+- At most 3 card players in a squad at once.
+- **No profit from the discount:** a card player sells for what he cost, plus half of any rise and minus any fall in his market price since that day.
+- Coins and unused cards last for the season and reset with the squads.
+
+All numbers live in `app_config.packs`, so they can change without an app release.
+
+## 2.13 Invariants (assert in tests)
 
 1. No squad ever has more than 3 players from one club **at the moment of a transfer**. Real-world moves may break it later; the squad stays legal until the next transfer.
 2. `bank >= 0` always.
@@ -522,3 +585,5 @@ Percentile-based fair values are the main anti-inflation tool: if everyone impro
 4. A squad's `total_points` equals the sum of its `squad_gameweeks.points`.
 5. No price leaves 4.0–15.0 or moves more than 0.3 in a week.
 6. A finalised gameweek changes only through an audited manual job.
+7. A squad's `coins` equal the sum of its `coin_transactions`, and never go below 0.
+8. No squad has more than 3 card players after a save.

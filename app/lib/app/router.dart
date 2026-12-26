@@ -2,9 +2,13 @@ import 'package:app/app/app_shell.dart';
 import 'package:app/app/placeholder_screen.dart';
 import 'package:app/app/redirects.dart';
 import 'package:app/core/config/env.dart';
+import 'package:app/core/session/invite_store.dart';
 import 'package:app/core/session/session_controller.dart';
 import 'package:app/design_system/design_system.dart';
 import 'package:app/features/gallery/gallery_screen.dart';
+import 'package:app/features/onboarding/presentation/profile_screen.dart';
+import 'package:app/features/onboarding/presentation/sign_in_screen.dart';
+import 'package:app/features/onboarding/presentation/welcome_screen.dart';
 import 'package:app/l10n/generated/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,31 +20,35 @@ part 'router.g.dart';
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
   final session = ref.read(sessionControllerProvider.notifier);
+  final invites = ref.read(inviteStoreProvider);
   late final GoRouter router;
   router = GoRouter(
     initialLocation: AppPaths.team,
     redirect: (context, state) =>
-        redirectFor(ref.read(sessionControllerProvider), state.uri),
+        _redirect(ref.read(sessionControllerProvider), state.uri, invites),
     errorBuilder: (context, state) => const _NotFoundScreen(),
     routes: [
-      _screen(
-        AppPaths.welcome,
-        (l10n, state) => PlaceholderScreen(
-          title: l10n.screenWelcome,
-          detail: inviteCodeIn(state.uri),
-          actionLabel: l10n.start,
-          onAction: () =>
+      GoRoute(
+        path: AppPaths.welcome,
+        builder: (context, state) => WelcomeScreen(
+          inviteCode: inviteCodeIn(state.uri),
+          onStart: () =>
               router.go(keepInvite(AppPaths.signIn, from: state.uri)),
+          onLookAround: () => router.go(AppPaths.discover),
         ),
       ),
-      _screen(
-        AppPaths.signIn,
-        (l10n, state) => PlaceholderScreen(
-          title: l10n.screenSignIn,
-          backTo: keepInvite(AppPaths.welcome, from: state.uri),
-          actionLabel: l10n.testSignIn,
-          onAction: session.signIn,
+      GoRoute(
+        path: AppPaths.signIn,
+        builder: (context, state) => SignInScreen(
+          inviteCode: inviteCodeIn(state.uri),
+          onBack: () =>
+              router.go(keepInvite(AppPaths.welcome, from: state.uri)),
         ),
+      ),
+      GoRoute(
+        path: AppPaths.newProfile,
+        builder: (context, state) =>
+            ProfileScreen(inviteCode: inviteCodeIn(state.uri)),
       ),
       _screen(
         AppPaths.newSquad,
@@ -48,6 +56,7 @@ GoRouter appRouter(Ref ref) {
           title: l10n.screenSquadBuilder,
           actionLabel: l10n.testSquad,
           onAction: session.completeSquad,
+          links: {l10n.lookAround: AppPaths.discover},
         ),
       ),
       StatefulShellRoute.indexedStack(
@@ -203,12 +212,12 @@ GoRouter appRouter(Ref ref) {
             PlaceholderScreen(title: l10n.screenShop, backTo: AppPaths.profile),
       ),
       _screen(
-        '/settings',
+        AppPaths.settings,
         (l10n, state) => PlaceholderScreen(
           title: l10n.screenSettings,
           backTo: AppPaths.profile,
           actionLabel: l10n.signOut,
-          onAction: session.signOut,
+          onAction: () => session.signOut().ignore(),
         ),
       ),
       _screen(
@@ -228,12 +237,27 @@ GoRouter appRouter(Ref ref) {
   );
   // Replaces the whole stack, so nothing from before stays open underneath.
   ref
-    ..listen(sessionControllerProvider, (_, status) {
-      final target = redirectFor(status, router.state.uri);
+    ..listen(sessionControllerProvider, (previous, status) {
+      // The router is not on screen before the saved sign-in was checked.
+      if (previous == SessionStatus.loading ||
+          previous == SessionStatus.unavailable) {
+        return;
+      }
+      final target = _redirect(status, router.state.uri, invites);
       if (target != null) router.go(target);
     })
     ..onDispose(router.dispose);
   return router;
+}
+
+String? _redirect(SessionStatus status, Uri uri, InviteStore invites) {
+  if (status == SessionStatus.ready && uri.pathSegments.firstOrNull == 'join') {
+    invites.save(null).ignore();
+    return null;
+  }
+  final code = inviteCodeIn(uri);
+  if (code != null && code != invites.code) invites.save(code).ignore();
+  return redirectFor(status, uri, savedInvite: code ?? invites.code);
 }
 
 typedef _ScreenBuilder =

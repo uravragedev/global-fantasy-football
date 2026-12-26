@@ -3,13 +3,14 @@
 | Prompt | Status on 26 December 2026 |
 |---|---|
 | P01 Scaffold | Done for Android. iOS staging and production schemes need a Mac |
-| P02 Database | Done. Migrations 0010 and 0011 add flexible squads, coins and packs |
+| P02 Database | Done. Migrations 0010 and 0011 add flexible squads, coins and packs. 0012 adds free username suggestions and enforces 16+ |
 | P03 Domain models and rules | Done. Compiled and tested in CI |
 | P04 CI and coverage check | CI done. Sportmonks allows commercial use. The real coverage result waits for a trial token |
 | P05 Design system | Done on `p05-design-system`, in white and blue with a green pitch |
 | P06 Router and app shell | Done on `p06-app-shell`. Screens are placeholders; sign-in is simulated |
+| P07 Sign-in | Email code, onboarding and browsing done on `p07-sign-in`. Not tried with a real Supabase project. Apple and Google wait for developer accounts |
 
-**Next:** P07 sign-in, which needs a Supabase project and Apple and Google developer accounts. The Edit squad and Packs screens come in P13 and P29. P08 waits for the coverage check.
+**Next:** try P07 with the staging project (docs/manual-tests.md). The Edit squad and Packs screens come in P13 and P29. P08 waits for the coverage check.
 
 **Decisions on 25 December 2026**
 - Free outfield mix instead of 2-5-5-3, with an Edit squad mode.
@@ -24,8 +25,9 @@
 - The trial is 14 days, needs a card and is for new users only. Start it when the coverage script can be run the same day.
 
 **Changes made while building**
-- An invite code travels through sign-up in the address (`?join=ABCD1234`). It is lost if the app is fully closed before sign-up ends. P07 should store it.
-- `docs/05` lets people browse before they sign up; P06 sends everyone who is signed out to Welcome. Decide in P07.
+- An invite code travels through sign-up in the address (`?join=ABCD1234`) and is saved on the phone until the user can join.
+- The sign-in session is kept by `supabase_flutter` in shared_preferences, its default. `docs/06` names flutter_secure_storage for this. That package is not approved yet; decide before launch.
+- The onboarding notice shows the invite code, not the league name. Reading the name before joining needs a new function. Propose it in P20.
 - Player, compare, watchlist, leaderboards, shop, settings and invites open on top of the tabs. All other screens keep the tab bar.
 - `SquadPlayer.isLeagueDormant` added, because the transfer preview needs it for relief transfers.
 - `SwapProblem.spotlight` added, to match the `SPOTLIGHT_PLAYER` error in `save_lineup`.

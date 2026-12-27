@@ -84,7 +84,11 @@ class EmptyPlace extends StatelessWidget {
         child: SizedBox.fromSize(
           size: PlayerPitchCard.size,
           child: CustomPaint(
-            painter: _DashedBorder(color),
+            painter: _DashedBorder(
+              color,
+              // Hides the pitch markings behind the place.
+              fill: isOnPitch ? AppColors.pitch : AppColors.base,
+            ),
             child: Center(child: Icon(Icons.add, color: color)),
           ),
         ),
@@ -125,9 +129,10 @@ class _PitchPainter extends CustomPainter {
 }
 
 class _DashedBorder extends CustomPainter {
-  const _DashedBorder(this.color);
+  const _DashedBorder(this.color, {required this.fill});
 
   final Color color;
+  final Color fill;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -136,13 +141,12 @@ class _DashedBorder extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
-    final border = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          (Offset.zero & size).deflate(1),
-          AppRadius.chip,
-        ),
-      );
+    final shape = RRect.fromRectAndRadius(
+      (Offset.zero & size).deflate(1),
+      AppRadius.chip,
+    );
+    canvas.drawRRect(shape, Paint()..color = fill);
+    final border = Path()..addRRect(shape);
     for (final metric in border.computeMetrics()) {
       for (var start = 0.0; start < metric.length; start += dash * 2) {
         canvas.drawPath(metric.extractPath(start, start + dash), paint);
@@ -151,5 +155,6 @@ class _DashedBorder extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashedBorder old) => old.color != color;
+  bool shouldRepaint(_DashedBorder old) => 
+      old.color != color || old.fill != fill;
 }

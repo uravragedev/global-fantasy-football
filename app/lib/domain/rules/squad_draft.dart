@@ -178,9 +178,9 @@ abstract class SquadDraft with _$SquadDraft {
     return copyWith(
       starters: [...starters, id],
       bench: [
-      for (final other in bench)
-        if (other == id) null else other,
-    ],
+        for (final other in bench)
+          if (other == id) null else other,
+      ],
     );
   }
 

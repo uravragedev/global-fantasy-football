@@ -147,7 +147,10 @@ void main() {
 
   squadTest('leaving the app saves at once', (tester) async {
     controller().swap(5, 14);
-    [AppLifecycleState.inactive, AppLifecycleState.hidden].forEach(tester.binding.handleAppLifecycleStateChanged);
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
     await tester.pump();
     expect(saves(), hasLength(1));
     [

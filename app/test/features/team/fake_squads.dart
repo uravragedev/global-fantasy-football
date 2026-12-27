@@ -10,7 +10,7 @@ import 'package:app/features/team/data/squad_repository.dart';
 
 import '../../domain/squad_builder.dart';
 
-final _saturday = now;
+final DateTime _saturday = now;
 
 /// Stands still at noon on a Saturday, until a test moves it.
 class FakeClock implements Clock {

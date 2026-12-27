@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:app/core/app_failure.dart';
 import 'package:app/domain/models/enums.dart';
-import 'package:app/domain/models/team.dart';
 import 'package:app/features/team/data/supabase_squad_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -223,7 +222,7 @@ void main() {
   test('searches by name and position', () async {
     answerSquad();
     answer('players', [player(5, 'FWD', club: 1), player(6, 'FWD')]);
-    final List<MarketPlayer> found = await squads.searchPlayers(
+    final found = await squads.searchPlayers(
       gameweekId: 12,
       position: Position.fwd,
       query: ' Ada%_ ',

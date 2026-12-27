@@ -4,7 +4,6 @@ import 'package:app/features/team/application/squad_controller.dart';
 import 'package:app/features/team/application/team_view_controller.dart';
 import 'package:app/features/team/presentation/team_text.dart';
 import 'package:app/l10n/generated/app_localizations.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 

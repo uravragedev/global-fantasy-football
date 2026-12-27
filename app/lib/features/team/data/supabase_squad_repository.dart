@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:app/core/supabase_failure.dart';
 import 'package:app/domain/models/enums.dart';
 import 'package:app/domain/models/squad.dart';
@@ -35,7 +33,8 @@ class SupabaseSquadRepository implements SquadRepository {
     );
     if (squad == null) return null;
     final squadId = squad['id'] as int;
-    final (week, purchases) = await (
+    // Throws the first failure itself.
+    final results = await Future.wait<Object>([
       guardRequest(
         () => _client
             .from('squad_gameweeks')
@@ -56,7 +55,9 @@ class SupabaseSquadRepository implements SquadRepository {
             .select('player_id, purchase_price, card_market_price')
             .eq('squad_id', squadId),
       ),
-    ).wait.unwrapped;
+    ]);
+    final week = results[0] as _Json;
+    final purchases = (results[1] as List).cast<_Json>();
 
     final gameweekId = week['gameweek_id'] as int;
     final gameweek = week['gameweeks'] as _Json;
@@ -302,19 +303,4 @@ PlayerInfo _info(_Json player, Map<int, _Match> fixtures) {
     opponent: match?.opponent,
     isHome: match?.isHome ?? false,
   );
-}
-
-extension<A, B> on Future<(A, B)> {
-  /// Reports the first failure itself, not the wrapper around both requests.
-  Future<(A, B)> get unwrapped async {
-    try {
-      return await this;
-    } on ParallelWaitError<dynamic, (AsyncError?, AsyncError?)> catch (error) {
-      final (first, second) = error.errors;
-      Error.throwWithStackTrace(
-        (first ?? second)!.error,
-        (first ?? second)!.stackTrace,
-      );
-    }
-  }
 }

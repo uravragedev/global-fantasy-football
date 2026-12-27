@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:app/core/app_failure.dart';
-import 'package:app/core/time/clock_provider.dart';
 import 'package:app/core/session/session_controller.dart';
+import 'package:app/core/time/clock_provider.dart';
 import 'package:app/domain/models/squad.dart';
 import 'package:app/domain/models/team.dart';
 import 'package:app/domain/rules/lineup_rules.dart';
@@ -117,7 +117,7 @@ class SquadController extends _$SquadController {
         );
       } on AppFailure catch (failure) {
         if (!ref.mounted) return;
-        ref.read(teamMessageProvider.notifier).show(failure.code);
+        ref.read(teamMessageProvider.notifier).show(failure);
         if (failure.code == 'STALE_VERSION') {
           ref.invalidateSelf();
         } else {

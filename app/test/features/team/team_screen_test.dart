@@ -4,7 +4,6 @@ import 'package:app/design_system/design_system.dart';
 import 'package:app/domain/models/enums.dart';
 import 'package:app/domain/models/squad.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_driver.dart';
 import '../../domain/squad_builder.dart';
@@ -243,7 +242,7 @@ void main() {
         final centres = [
           for (final name in names) tester.getCenter(app.card(name)),
         ];
-        final mean = centres.fold(0.0, (sum, c) => sum + c.dx) / centres.length;
+        final mean = centres.fold<double>(0, (sum, c) => sum + c.dx) / centres.length;
         expect(mean, moreOrLessEquals(pitch.center.dx, epsilon: 0.5));
         // All on one height.
         expect({for (final c in centres) c.dy}, hasLength(1));

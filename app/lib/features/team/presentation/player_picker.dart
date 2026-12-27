@@ -1,6 +1,6 @@
 import 'package:app/core/app_failure.dart';
-import 'package:app/core/time/clock_provider.dart';
 import 'package:app/core/format/price_format.dart';
+import 'package:app/core/time/clock_provider.dart';
 import 'package:app/design_system/design_system.dart';
 import 'package:app/domain/models/enums.dart';
 import 'package:app/domain/models/team.dart';

@@ -1,3 +1,4 @@
+import 'package:app/core/app_failure.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'team_message.g.dart';
@@ -8,7 +9,7 @@ class TeamMessage extends _$TeamMessage {
   @override
   String? build() => null;
 
-  void show(String code) => state = code;
+  void show(AppFailure failure) => state = failure.code;
 
   void clear() => state = null;
 }

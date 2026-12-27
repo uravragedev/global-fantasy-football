@@ -86,7 +86,7 @@ class EditSquadController extends _$EditSquadController {
       if (!ref.mounted) return false;
       // The draft was built on an old squad, so it cannot be saved any more.
       if (failure.code == 'STALE_VERSION') {
-        ref.read(teamMessageProvider.notifier).show(failure.code);
+        ref.read(teamMessageProvider.notifier).show(failure);
         ref.invalidate(squadControllerProvider);
         return true;
       }
@@ -112,7 +112,7 @@ Future<List<MarketPlayer>> playerSearch(
     await Future<void>.delayed(const Duration(milliseconds: 300));
     if (!ref.mounted) return const [];
   }
-  return ref
+  return await ref
       .watch(squadRepositoryProvider)
       .searchPlayers(gameweekId: gameweekId, position: position, query: query);
 }

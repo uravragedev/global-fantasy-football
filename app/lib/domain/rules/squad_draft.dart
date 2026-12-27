@@ -126,7 +126,10 @@ abstract class SquadDraft with _$SquadDraft {
       for (final starter in starters)
         if (starter != id) starter,
     ],
-    bench: [for (final other in bench) other == id ? null : other],
+    bench: [
+      for (final other in bench)
+        if (other == id) null else other,
+    ],
     incoming: {...incoming}..remove(id),
   );
 
@@ -174,7 +177,10 @@ abstract class SquadDraft with _$SquadDraft {
     }
     return copyWith(
       starters: [...starters, id],
-      bench: [for (final other in bench) other == id ? null : other],
+      bench: [
+      for (final other in bench)
+        if (other == id) null else other,
+    ],
     );
   }
 

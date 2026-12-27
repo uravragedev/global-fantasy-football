@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:app/core/app_failure.dart';
-import 'package:app/core/time/clock_provider.dart';
 import 'package:app/core/session/account_repository.dart';
 import 'package:app/core/session/session_controller.dart';
+import 'package:app/core/time/clock_provider.dart';
 import 'package:app/domain/rules/lineup_rules.dart';
 import 'package:app/features/team/application/squad_controller.dart';
 import 'package:app/features/team/application/team_message.dart';
@@ -42,8 +42,7 @@ void main() {
               FakeAccounts(status: SessionStatus.ready),
             ),
           ],
-        );
-        container.listen(squadControllerProvider, (_, _) {});
+        )..listen(squadControllerProvider, (_, _) {});
         await tester.pump();
         await tester.pump();
         squads.calls.clear();
@@ -148,17 +147,13 @@ void main() {
 
   squadTest('leaving the app saves at once', (tester) async {
     controller().swap(5, 14);
-    for (final step in [AppLifecycleState.inactive, AppLifecycleState.hidden]) {
-      tester.binding.handleAppLifecycleStateChanged(step);
-    }
+    [AppLifecycleState.inactive, AppLifecycleState.hidden].forEach(tester.binding.handleAppLifecycleStateChanged);
     await tester.pump();
     expect(saves(), hasLength(1));
-    for (final step in [
+    [
       AppLifecycleState.inactive,
       AppLifecycleState.resumed,
-    ]) {
-      tester.binding.handleAppLifecycleStateChanged(step);
-    }
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
   });
 
   squadTest('players lock at kickoff while the screen is open', (tester) async {

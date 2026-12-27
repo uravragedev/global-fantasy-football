@@ -112,7 +112,8 @@ void main() {
     controller().swap(5, 14);
     await tester.pump(const Duration(milliseconds: 800));
     container.invalidate(squadControllerProvider);
-    await tester.pump();
+    // Reloads run on a timer, which needs time to pass.
+    await tester.pump(const Duration(milliseconds: 1));
     await tester.pump();
     expect(starts(14), isFalse); // the server does not have it yet
     hold.complete();

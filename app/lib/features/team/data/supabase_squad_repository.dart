@@ -271,11 +271,7 @@ Chip? _chip(String? value) => switch (value) {
 
 int _colour(String hex) => 0xFF000000 | int.parse(hex.substring(1), radix: 16);
 
-SquadPlayer _squadPlayer(
-  _Json row,
-  _Json purchase,
-  Map<int, _Match> fixtures,
-) {
+SquadPlayer _squadPlayer(_Json row, _Json purchase, Map<int, _Match> fixtures) {
   final player = row['players'] as _Json;
   final club = player['clubs'] as _Json?;
   final card = purchase['card_market_price'];

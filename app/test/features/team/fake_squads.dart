@@ -85,7 +85,8 @@ class FakeSquads implements SquadRepository {
   Team? team;
   List<MarketPlayer> market = [
     for (final (index, position) in Position.values.indexed)
-      for (var i = 1; i <= 3; i++) marketPlayer(100 * (index + 1) + i, position),
+      for (var i = 1; i <= 3; i++)
+        marketPlayer(100 * (index + 1) + i, position),
   ];
   final List<String> calls = [];
 

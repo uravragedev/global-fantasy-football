@@ -56,9 +56,8 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: AppPaths.newSquad,
-        builder: (context, state) => TestSquadScreen(
-          onLookAround: () => router.go(AppPaths.discover),
-        ),
+        builder: (context, state) =>
+            TestSquadScreen(onLookAround: () => router.go(AppPaths.discover)),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),

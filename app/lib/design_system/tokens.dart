@@ -21,6 +21,7 @@ abstract final class AppColors {
 
   static const pitch = Color(0xFF3A9E5E);
   static const pitchLine = Color(0x80FFFFFF);
+
   /// Laid over cards that cannot be chosen.
   static const veil = Color(0x99FFFFFF);
   static const shadow = Color(0x660B1F4B);

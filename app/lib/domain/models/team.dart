@@ -26,9 +26,7 @@ abstract class PlayerInfo with _$PlayerInfo {
   String get surname => name.split(' ').last;
 
   bool get isUnavailable => switch (availability) {
-    Availability.injured ||
-    Availability.suspended ||
-    Availability.left => true,
+    Availability.injured || Availability.suspended || Availability.left => true,
     Availability.available || Availability.doubtful => false,
   };
 }

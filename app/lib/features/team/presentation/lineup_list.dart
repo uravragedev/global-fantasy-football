@@ -32,10 +32,7 @@ class LineupList extends ConsumerWidget {
     );
     Widget heading(String text) => Padding(
       padding: const EdgeInsets.all(AppSpacing.xs),
-      child: Semantics(
-        header: true,
-        child: Text(text, style: AppText.heading),
-      ),
+      child: Semantics(header: true, child: Text(text, style: AppText.heading)),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

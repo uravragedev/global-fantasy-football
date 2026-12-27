@@ -22,8 +22,7 @@ abstract class SquadPlayer with _$SquadPlayer {
 
   bool get isStarter => slot <= 11;
 
-  bool hasStartedAt(DateTime now) =>
-      locksAt != null && !now.isBefore(locksAt!);
+  bool hasStartedAt(DateTime now) => locksAt != null && !now.isBefore(locksAt!);
 
   bool isLockedAt(DateTime now) => isEligible && hasStartedAt(now);
 

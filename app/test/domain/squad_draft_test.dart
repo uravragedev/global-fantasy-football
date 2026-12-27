@@ -36,7 +36,10 @@ void main() {
     expect(draft.hasChanges, isFalse);
     expect(draft.playerIds, List.generate(15, (i) => i + 1));
     expect(draft.armbands(now), (10, 6));
-    expect((review.newPlayers, review.hitPoints, review.bankTenths), (0, 0, 10));
+    expect(
+      (review.newPlayers, review.hitPoints, review.bankTenths),
+      (0, 0, 10),
+    );
   });
 
   test('a new shape keeps slot order: goalkeeper, lines, bench', () {
@@ -109,7 +112,10 @@ void main() {
 
   test('checks what is added', () {
     final draft = SquadDraft.of(buildSquad()).remove(13);
-    expect(draft.checkAdd(player(5, Position.def), now), DraftProblem.alreadyIn);
+    expect(
+      draft.checkAdd(player(5, Position.def), now),
+      DraftProblem.alreadyIn,
+    );
     expect(
       draft.checkAdd(player(101, Position.gk), now, benchPlace: 1),
       DraftProblem.wrongPlace,
@@ -158,14 +164,10 @@ void main() {
         SquadDraft.of(
           buildSquad(isEntryGameweek: isEntry, freeTransfers: 0),
         ).remove(11).add(incoming);
-    expect(
-      swapFor(player(101, Position.fwd, price: 71)).review(now).problems,
-      {TransferProblem.overBudget},
-    );
-    final free = swapFor(
-      player(101, Position.fwd),
-      isEntry: true,
-    ).review(now);
+    expect(swapFor(player(101, Position.fwd, price: 71)).review(now).problems, {
+      TransferProblem.overBudget,
+    });
+    final free = swapFor(player(101, Position.fwd), isEntry: true).review(now);
     expect((free.isFree, free.hitPoints), (true, 0));
     final sameClub = SquadDraft.of(
       buildSquad(

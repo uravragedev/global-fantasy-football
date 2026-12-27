@@ -147,9 +147,7 @@ void main() {
       // The server checks the match only, also for a player who joined late.
       expect(
         checkArmband(
-          buildSquad(
-            edit: {9: (p) => started(p).copyWith(isEligible: false)},
-          ),
+          buildSquad(edit: {9: (p) => started(p).copyWith(isEligible: false)}),
           9,
           now,
           isCaptain: true,
@@ -158,9 +156,7 @@ void main() {
       );
       expect(
         checkSwap(
-          buildSquad(
-            edit: {15: (p) => started(p).copyWith(isEligible: false)},
-          ),
+          buildSquad(edit: {15: (p) => started(p).copyWith(isEligible: false)}),
           10,
           15,
           now,

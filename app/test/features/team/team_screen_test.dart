@@ -221,8 +221,7 @@ void main() {
         final centres = [
           for (final name in names) tester.getCenter(app.card(name)),
         ];
-        final mean =
-            centres.fold(0.0, (sum, c) => sum + c.dx) / centres.length;
+        final mean = centres.fold(0.0, (sum, c) => sum + c.dx) / centres.length;
         expect(mean, moreOrLessEquals(pitch.center.dx, epsilon: 0.5));
         // All on one height.
         expect({for (final c in centres) c.dy}, hasLength(1));
@@ -273,10 +272,9 @@ void main() {
 
       await app.tap('Save squad');
       expect(app.location, '/team');
-      expect(
-        app.squads.calls.where((call) => call.startsWith('saveSquad')),
-        ['saveSquad v1 1,2,3,4,6,7,8,9,10,11,401,12,13,14,15 C10 V6'],
-      );
+      expect(app.squads.calls.where((call) => call.startsWith('saveSquad')), [
+        'saveSquad v1 1,2,3,4,6,7,8,9,10,11,401,12,13,14,15 C10 V6',
+      ]);
       expect(app.card('Player401'), findsOneWidget);
     });
 

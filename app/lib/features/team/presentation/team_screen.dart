@@ -36,12 +36,10 @@ class TeamScreen extends ConsumerWidget {
     final squad = ref.watch(squadControllerProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          switch (squad.value) {
-            final state? => l10n.gameweekTitle(state.team.gameweekNumber),
-            null => l10n.tabTeam,
-          },
-        ),
+        title: Text(switch (squad.value) {
+          final state? => l10n.gameweekTitle(state.team.gameweekNumber),
+          null => l10n.tabTeam,
+        }),
         actions: actions,
       ),
       body: switch (squad) {

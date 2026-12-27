@@ -95,13 +95,8 @@ class _LineupCard extends ConsumerWidget {
       role: roleOf(squad, id),
       isLocked: isLocked,
       isDragging: isDragging,
-      onTap: () => tapPlayer(
-        context,
-        ref,
-        state,
-        player,
-        onOpenPlayer: onOpenPlayer,
-      ),
+      onTap: () =>
+          tapPlayer(context, ref, state, player, onOpenPlayer: onOpenPlayer),
     );
 
     final resting = RepaintBoundary(
@@ -118,8 +113,7 @@ class _LineupCard extends ConsumerWidget {
     return DragTarget<int>(
       // Every card accepts, so that an illegal drop can be explained.
       onWillAcceptWithDetails: (details) => details.data != id,
-      onAcceptWithDetails: (details) =>
-          trySwap(context, ref, details.data, id),
+      onAcceptWithDetails: (details) => trySwap(context, ref, details.data, id),
       builder: (context, _, _) => isLocked
           ? resting
           : LongPressDraggable<int>(

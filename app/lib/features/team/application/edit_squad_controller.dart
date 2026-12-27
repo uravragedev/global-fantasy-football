@@ -35,10 +35,8 @@ class EditSquadController extends _$EditSquadController {
 
   DateTime get _now => ref.read(clockProvider).now();
 
-  DraftProblem? remove(int id) => _apply(
-    state.draft.checkRemove(id, _now),
-    () => state.draft.remove(id),
-  );
+  DraftProblem? remove(int id) =>
+      _apply(state.draft.checkRemove(id, _now), () => state.draft.remove(id));
 
   DraftProblem? move(int id) =>
       _apply(state.draft.checkMove(id, _now), () => state.draft.move(id));
@@ -116,9 +114,5 @@ Future<List<MarketPlayer>> playerSearch(
   }
   return ref
       .watch(squadRepositoryProvider)
-      .searchPlayers(
-        gameweekId: gameweekId,
-        position: position,
-        query: query,
-      );
+      .searchPlayers(gameweekId: gameweekId, position: position, query: query);
 }

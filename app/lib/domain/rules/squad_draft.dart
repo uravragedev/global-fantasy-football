@@ -179,7 +179,11 @@ abstract class SquadDraft with _$SquadDraft {
   }
 
   /// [benchPlace] is an index of [bench]. Null means the pitch.
-  DraftProblem? checkAdd(IncomingPlayer player, DateTime now, {int? benchPlace}) {
+  DraftProblem? checkAdd(
+    IncomingPlayer player,
+    DateTime now, {
+    int? benchPlace,
+  }) {
     if (contains(player.playerId)) return DraftProblem.alreadyIn;
     if (player.isLockedAt(now)) return DraftProblem.locked;
     final isGoalkeeper = player.position == Position.gk;

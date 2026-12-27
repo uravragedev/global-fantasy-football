@@ -203,7 +203,10 @@ void main() {
 
   test('passes the reason of a refusal on', () async {
     for (final code in ['STALE_VERSION', 'PLAYER_LOCKED']) {
-      answer('rpc/save_lineup', {'code': 'P0001', 'message': code}, status: 400);
+      answer('rpc/save_lineup', {
+        'code': 'P0001',
+        'message': code,
+      }, status: 400);
       await expectLater(
         squads.saveLineup(buildSquad()),
         throwsA(isA<AppFailure>().having((f) => f.code, 'code', code)),
@@ -214,10 +217,7 @@ void main() {
   test('a failure while loading is reported as itself', () async {
     answerSquad();
     answer('squad_players', {'message': 'down'}, status: 503);
-    await expectLater(
-      squads.fetchCurrent(),
-      throwsA(isA<AppFailure>()),
-    );
+    await expectLater(squads.fetchCurrent(), throwsA(isA<AppFailure>()));
   });
 
   test('searches by name and position', () async {

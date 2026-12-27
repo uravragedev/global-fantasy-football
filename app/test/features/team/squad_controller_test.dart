@@ -121,7 +121,9 @@ void main() {
     expect(state().saveStatus, SaveStatus.saved);
   });
 
-  squadTest('a change from another device loads the latest squad', (tester) async {
+  squadTest('a change from another device loads the latest squad', (
+    tester,
+  ) async {
     squads.team = squads.team!.copyWith(
       squad: applySwap(squads.team!.squad, 11, 15).copyWith(version: 7),
     );
@@ -151,7 +153,10 @@ void main() {
     }
     await tester.pump();
     expect(saves(), hasLength(1));
-    for (final step in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+    for (final step in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
       tester.binding.handleAppLifecycleStateChanged(step);
     }
   });

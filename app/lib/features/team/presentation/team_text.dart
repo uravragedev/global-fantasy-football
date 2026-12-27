@@ -16,12 +16,12 @@ extension TeamText on AppLocalizations {
   /// Why [aId] and [bId] cannot swap. Names the line that would break.
   String swapProblem(SwapProblem problem, Squad squad, int aId, int bId) =>
       switch (problem) {
-    SwapProblem.sameZone => swapSameZone,
-    SwapProblem.locked => playerLocked,
-    SwapProblem.goalkeeperOnly => swapGoalkeeperOnly,
-    SwapProblem.formation => _brokenLine(squad, aId, bId),
-    SwapProblem.spotlight => spotlightMustStart,
-  };
+        SwapProblem.sameZone => swapSameZone,
+        SwapProblem.locked => playerLocked,
+        SwapProblem.goalkeeperOnly => swapGoalkeeperOnly,
+        SwapProblem.formation => _brokenLine(squad, aId, bId),
+        SwapProblem.spotlight => spotlightMustStart,
+      };
 
   String _brokenLine(Squad squad, int aId, int bId) {
     final (a, b) = (squad.player(aId), squad.player(bId));

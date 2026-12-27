@@ -155,6 +155,6 @@ class _DashedBorder extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashedBorder old) => 
+  bool shouldRepaint(_DashedBorder old) =>
       old.color != color || old.fill != fill;
 }

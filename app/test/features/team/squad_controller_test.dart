@@ -42,7 +42,9 @@ void main() {
               FakeAccounts(status: SessionStatus.ready),
             ),
           ],
-        )..listen(squadControllerProvider, (_, _) {});
+        )..read(sessionControllerProvider);
+        await tester.pump(); // signed in, as when the Team tab opens
+        container.listen(squadControllerProvider, (_, _) {});
         await tester.pump();
         await tester.pump();
         squads.calls.clear();
@@ -103,6 +105,24 @@ void main() {
     expect((starts(14), starts(15)), (true, true));
     expect(state().team.squad.version, 3);
     expect(state().saveStatus, SaveStatus.saved);
+  });
+
+  squadTest('a reload during a save does not undo the change', (tester) async {
+    final hold = squads.hold = Completer();
+    controller().swap(5, 14);
+    await tester.pump(const Duration(milliseconds: 800));
+    container.invalidate(squadControllerProvider);
+    await tester.pump();
+    await tester.pump();
+    expect(starts(14), isFalse); // the server does not have it yet
+    hold.complete();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(saves(), hasLength(1));
+    expect(starts(14), isTrue);
+    expect(state().team.squad.version, 2);
+    expect(message(), isNull);
   });
 
   squadTest('a lost connection brings the saved lineup back', (tester) async {

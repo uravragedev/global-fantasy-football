@@ -46,8 +46,13 @@ class SquadController extends _$SquadController {
   Future<void>? _saving;
   Squad? _saved;
 
+  /// Counts the loads. A save must not touch a squad loaded after it began.
+  int _load = 0;
+
   @override
   Future<TeamState?> build() async {
+    _load++;
+    _saving = null;
     // Another account means another squad.
     ref.watch(sessionControllerProvider.select((s) => s.isSignedIn));
     // Leaving the app must not lose a change that is still waiting.
@@ -94,12 +99,15 @@ class SquadController extends _$SquadController {
   /// Saves what is waiting, and returns when everything is saved.
   Future<void> flush() {
     _saveTimer?.cancel();
-    return _saving ??= _saveAll().whenComplete(() => _saving = null);
+    final load = _load;
+    return _saving ??= _saveAll(load).whenComplete(() {
+      if (load == _load) _saving = null;
+    });
   }
 
   /// One request at a time. A change made during a request goes into the next
   /// one, with the version that the first one returned.
-  Future<void> _saveAll() async {
+  Future<void> _saveAll(int load) async {
     while (ref.mounted) {
       final draft = state.value?.team.squad;
       if (draft == null || _isSaved(draft)) return;
@@ -109,6 +117,8 @@ class SquadController extends _$SquadController {
             .read(squadRepositoryProvider)
             .saveLineup(draft);
         if (!ref.mounted) return;
+        // The squad was loaded again, maybe without this change.
+        if (load != _load) return ref.invalidateSelf();
         _saved = draft.copyWith(version: version);
         final latest = state.requireValue!.team.squad;
         _show(
@@ -116,7 +126,7 @@ class SquadController extends _$SquadController {
           _isSaved(latest) ? SaveStatus.saved : SaveStatus.unsaved,
         );
       } on AppFailure catch (failure) {
-        if (!ref.mounted) return;
+        if (!ref.mounted || load != _load) return;
         ref.read(teamMessageProvider.notifier).show(failure);
         if (failure.code == 'STALE_VERSION') {
           ref.invalidateSelf();

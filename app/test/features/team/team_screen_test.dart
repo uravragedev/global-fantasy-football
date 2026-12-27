@@ -77,6 +77,28 @@ void main() {
       expect(app.saved.version, 1);
     });
 
+    testWidgets('names the line that a drop would break', (tester) async {
+      SquadPlayer play(SquadPlayer p, Position position) =>
+          p.copyWith(position: position);
+      final app = await open(
+        tester,
+        squads: FakeSquads(
+          team: buildTeam(
+            edit: {
+              // One defender and five midfielders start.
+              2: (p) => play(p, Position.mid),
+              3: (p) => play(p, Position.fwd),
+              4: (p) => play(p, Position.fwd),
+            },
+          ),
+        ),
+      );
+      await app.drag('Osei', 'Tarek');
+      expect(find.text('You need at least 1 defender.'), findsOneWidget);
+      await app.drag('Franken', 'Tarek');
+      expect(find.textContaining('at most 5 players'), findsOneWidget);
+    });
+
     testWidgets('dragging the captain to the bench moves the armband', (
       tester,
     ) async {

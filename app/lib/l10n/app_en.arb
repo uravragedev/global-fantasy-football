@@ -204,5 +204,9 @@
   "failureCardLimit": "You can have at most 3 card players.",
   "failureComposition": "A squad has 2 goalkeepers and 13 outfield players.",
   "failurePlayerUnavailable": "One of these players can no longer be picked.",
-  "failureAccountSuspended": "This account is suspended. Contact support."
+  "failureAccountSuspended": "This account is suspended. Contact support.",
+  "needOneInLine": "You need at least 1 {position}.",
+  "@needOneInLine": {"placeholders": {"position": {"type": "String"}}},
+  "lineAlreadyFull": "You can start at most 5 players as {position}.",
+  "@lineAlreadyFull": {"placeholders": {"position": {"type": "String"}}}
 }

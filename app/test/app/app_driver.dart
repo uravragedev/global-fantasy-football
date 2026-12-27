@@ -3,7 +3,7 @@ import 'package:app/app/router.dart';
 import 'package:app/core/session/account_repository.dart';
 import 'package:app/core/session/invite_store.dart';
 import 'package:app/core/session/session_controller.dart';
-import 'package:app/core/clock/clock_provider.dart';
+import 'package:app/core/time/clock_provider.dart';
 import 'package:app/design_system/design_system.dart';
 import 'package:app/features/team/data/squad_repository.dart';
 import 'package:flutter/services.dart';

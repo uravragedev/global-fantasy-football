@@ -1,5 +1,5 @@
 import 'package:app/core/app_failure.dart';
-import 'package:app/core/clock/clock_provider.dart';
+import 'package:app/core/time/clock_provider.dart';
 import 'package:app/domain/models/enums.dart';
 import 'package:app/domain/models/team.dart';
 import 'package:app/domain/rules/squad_draft.dart';

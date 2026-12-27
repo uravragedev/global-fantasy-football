@@ -223,8 +223,9 @@ flowchart TD
 - **Drag** (long press 180 ms) to a legal slot, or **tap, then tap the target**. The second method is required for accessibility and is not a hidden fallback.
 - During a drag, legal targets stay bright. Dropping on an illegal one explains why: "You need at least 1 defender."
 - **Score:** the total is labelled "Your points" with "pts" beside it, then the average and the rank. Tapping it opens the sum: starters, captain, chip and hits.
-- **Edit squad** button: opens a draft of the same pitch with five places per line. The user adds, moves and removes players freely. A summary shows what is still missing, the cost and the money left; Save applies everything at once.
-- Tap a card: sheet with Make captain, Vice, Player profile, Transfer out.
+- **Edit squad** button: opens a draft of the same pitch with five places per line. Each place is a fifth of the width with its card in the middle. Players take the places from the centre outwards, evenly on both sides, so every line stays symmetrical. The user adds, moves and removes players freely. A summary shows what is still missing, the cost and the money left; Save applies everything at once.
+- Tap a card: sheet with Swap, Make captain, Vice, Player profile. Transfer out joins it with the market (P17). Swap shows a banner with Cancel; the next tap on a legal player finishes it.
+- **Show as list** has the same players and actions in rows, with text of any size.
 - Changes save after 800 ms. "Saved" appears near the title. On `STALE_VERSION`: "Your team changed on another device" and a reload.
 - Points mode, tap a card → breakdown:
 

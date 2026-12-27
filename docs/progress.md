@@ -10,8 +10,9 @@
 | P06 Router and app shell | Done on `p06-app-shell`. Screens are placeholders; sign-in is simulated |
 | P07 Sign-in | Email code, onboarding and browsing done on `p07-sign-in`. Not tried with a real Supabase project. Apple and Google wait for developer accounts |
 | P10 Scoring engine | Done on `p10-scoring`. All golden vectors match. Uses test matches until P09 brings real ones |
+| P13 Team screen | Lineup mode and Edit squad done on `p13-team-screen`. Not tried with a real Supabase project or on a phone. Uses a generated test squad until P15 |
 
-**Next:** try P07 with the staging project (docs/manual-tests.md), and P08 after the coverage check. The Edit squad and Packs screens come in P13 and P29. P08 waits for the coverage check.
+**Next:** try P07 and P13 with the staging project (docs/manual-tests.md). P08 waits for the coverage check.
 
 **Decisions on 25 December 2026**
 - Free outfield mix instead of 2-5-5-3, with an Edit squad mode.
@@ -30,6 +31,10 @@
 - The free season-pass track is cut. Its 5 days were never in the capacity table, so this frees no time.
 
 **Changes made while building**
+- P13: the player picker in Edit squad is a simple list of 50. The market (P17) replaces it. Card players cannot be picked there until P29.
+- P13: if the captain leaves the squad in Edit squad, the armband goes to the vice-captain, then to the most expensive starter who has not started.
+- P13: the cost shown in Edit squad uses 4 points per extra transfer from the app. The server uses the gameweek's configuration, and its answer counts.
+- P13: Points mode of the Team screen comes with live scores (P19).
 - An invite code travels through sign-up in the address (`?join=ABCD1234`) and is saved on the phone until the user can join.
 - The sign-in session is kept by `supabase_flutter` in shared_preferences, its default. `docs/06` names flutter_secure_storage for this. That package is not approved yet; decide before launch.
 - The onboarding notice shows the invite code, not the league name. Reading the name before joining needs a new function. Propose it in P20.

@@ -31,3 +31,22 @@ Start the app with the command in the README.
 | 13 | Turn on TalkBack or VoiceOver and sign up | Every field and message is read out |
 
 iPhone only: the code from the email is offered above the keyboard, if the Mail app is used.
+
+## P13: Team
+
+First open a gameweek: load `supabase/seed.sql`, then run `supabase/dev_open_gameweek.sql` in the SQL editor. Only do this on a staging project with test data. Then tap "Use a test squad" after sign-up.
+
+| # | Do this | Expect |
+|---|---|---|
+| 1 | Hold a defender and drag him over the pitch | He follows the finger without stutter. Legal targets stay bright |
+| 2 | Drop him on a bench player | They swap. "Saving…", then "Saved" |
+| 3 | Drop a goalkeeper on an outfield player | A reason appears. Nothing changes |
+| 4 | Hold a card and scroll the page with another finger | No card gets lost |
+| 5 | Swap two players and close the app at once. Open it again | The swap is saved |
+| 6 | Turn on flight mode and swap | The lineup goes back, with a message |
+| 7 | Open the same account on two phones. Change both | The second says that the team changed, and shows the latest |
+| 8 | Edit squad: remove three players, sign others in other positions | Lines stay centred. Missing players, cost and bank are right |
+| 9 | Press back in Edit squad and choose Discard | The squad is as before |
+| 10 | Save an edited squad | The Team screen shows it. The bank matches `squads.bank` |
+| 11 | Do 2, 8 and 10 with TalkBack or VoiceOver, in list view too | Everything can be reached and is read out |
+| 12 | Set the text size to the largest | Nothing is cut off |

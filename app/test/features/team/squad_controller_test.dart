@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:app/core/app_failure.dart';
-import 'package:app/core/clock/clock_provider.dart';
+import 'package:app/core/time/clock_provider.dart';
 import 'package:app/core/session/account_repository.dart';
 import 'package:app/core/session/session_controller.dart';
 import 'package:app/domain/rules/lineup_rules.dart';

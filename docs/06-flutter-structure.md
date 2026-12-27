@@ -339,52 +339,33 @@ If the leaving starter is captain or vice-captain, the entering player takes the
 **Optimistic update with rollback**
 
 ```dart
-// features/team/application/squad_controller.dart
-@Riverpod(keepAlive: true)
-class SquadController extends _$SquadController {
-  Timer? _debounce;
-  Squad? _lastSaved;
+// features/team/application/squad_controller.dart, shortened
+Future<void> flush() {
+  _saveTimer?.cancel();
+  return _saving ??= _saveAll().whenComplete(() => _saving = null);
+}
 
-  @override
-  Future<Squad> build() async {
-    ref.onDispose(() => _debounce?.cancel());
-    final squad = await ref.watch(squadRepositoryProvider).fetchCurrent();
-    _lastSaved = squad;
-    return squad;
-  }
-
-  /// Returns a problem to show, or null when the swap was applied.
-  SwapProblem? swap(int aId, int bId) {
-    final current = state.requireValue;
-    final problem = checkSwap(current, aId, bId, ref.read(clockProvider).now());
-    if (problem != null) return problem;
-    state = AsyncData(applySwap(current, aId, bId));
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 800), _save);
-    return null;
-  }
-
-  Future<void> _save() async {
-    final draft = state.requireValue;
+/// One request at a time. A change made during a request goes into the next
+/// one, with the version that the first one returned.
+Future<void> _saveAll() async {
+  while (ref.mounted) {
+    final draft = state.value?.team.squad;
+    if (draft == null || _isSaved(draft)) return;
     try {
-      final version = await ref.read(squadRepositoryProvider).saveLineup(draft);
-      // Keep edits made while the request was in flight.
-      final latest = state.requireValue.copyWith(version: version);
-      _lastSaved = draft.copyWith(version: version);
-      state = AsyncData(latest);
+      final version = await repository.saveLineup(draft);
+      _saved = draft.copyWith(version: version);
+      _show(state.requireValue!.team.squad.copyWith(version: version), ...);
     } on AppFailure catch (failure) {
-      if (failure.code == 'STALE_VERSION') {
-        ref.invalidateSelf();
-      } else {
-        state = AsyncData(_lastSaved!);
-      }
-      ref.read(messagesProvider.notifier).show(failure);
+      // STALE_VERSION loads the squad again. Anything else restores _saved.
+      return;
     }
   }
 }
 ```
 
-If the user edits again while a save is running, wait for that save before starting the next one. Otherwise the second request carries an old version. Cover this case in the tests for P13.
+- A change shows at once and is saved 800 ms after the last one. Leaving the app or opening Edit squad saves at once.
+- Riverpod's automatic retry is off for the squad, so that a failure is shown with a Try again button.
+- Edit squad works on a `SquadDraft` (`lib/domain/rules/squad_draft.dart`), which may break any rule until it is saved. `EditSquadController` sends it once.
 
 **Error mapping**
 

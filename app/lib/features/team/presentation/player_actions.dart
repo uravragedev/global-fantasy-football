@@ -18,12 +18,13 @@ void showReason(BuildContext context, String message) {
 /// Swaps two players, or says why that is not possible.
 void trySwap(BuildContext context, WidgetRef ref, int aId, int bId) {
   final l10n = AppLocalizations.of(context);
+  final squad = ref.read(squadControllerProvider).requireValue!.team.squad;
   final problem = ref.read(squadControllerProvider.notifier).swap(aId, bId);
   if (problem == null) {
     HapticFeedback.lightImpact().ignore();
     ref.read(teamViewControllerProvider.notifier).endMove();
   } else {
-    showReason(context, l10n.swapProblem(problem));
+    showReason(context, l10n.swapProblem(problem, squad, aId, bId));
   }
 }
 

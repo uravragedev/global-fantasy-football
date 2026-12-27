@@ -9,6 +9,7 @@ import 'package:app/domain/rules/lineup_rules.dart';
 import 'package:app/features/team/application/team_message.dart';
 import 'package:app/features/team/data/squad_repository.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

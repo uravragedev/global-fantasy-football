@@ -264,8 +264,8 @@ abstract class SquadDraft with _$SquadDraft {
     ];
     final bank =
         original.bankTenths +
-        leaving.fold(0, (sum, p) => sum + p.sellPriceTenths) -
-        incoming.values.fold(0, (sum, p) => sum + p.costTenths);
+        leaving.fold<int>(0, (sum, p) => sum + p.sellPriceTenths) -
+        incoming.values.fold<int>(0, (sum, p) => sum + p.costTenths);
     // While players are missing, the cost covers those already signed.
     final arriving = incoming.values.toList();
     final pairs = <TransferPair>[

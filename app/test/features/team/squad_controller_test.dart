@@ -8,6 +8,7 @@ import 'package:app/domain/rules/lineup_rules.dart';
 import 'package:app/features/team/application/squad_controller.dart';
 import 'package:app/features/team/application/team_message.dart';
 import 'package:app/features/team/data/squad_repository.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

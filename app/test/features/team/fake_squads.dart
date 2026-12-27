@@ -10,9 +10,11 @@ import 'package:app/features/team/data/squad_repository.dart';
 
 import '../../domain/squad_builder.dart';
 
+final _saturday = now;
+
 /// Stands still at noon on a Saturday, until a test moves it.
 class FakeClock implements Clock {
-  DateTime time = now;
+  DateTime time = _saturday;
 
   @override
   DateTime now() => time;

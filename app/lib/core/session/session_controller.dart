@@ -36,9 +36,6 @@ class SessionController extends _$SessionController {
     if (ref.mounted) state = status;
   }
 
-  /// Simulated until P15 connects the squad builder.
-  void completeSquad() => state = SessionStatus.ready;
-
   Future<void> signOut() async {
     await ref.read(accountRepositoryProvider).signOut();
     if (ref.mounted) state = SessionStatus.signedOut;

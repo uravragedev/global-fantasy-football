@@ -10,6 +10,7 @@ class AppTextField extends StatelessWidget {
     this.keyboardType,
     this.autofillHints,
     this.inputFormatters,
+    this.onChanged,
     this.onSubmitted,
     super.key,
   });
@@ -21,6 +22,7 @@ class AppTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final Iterable<String>? autofillHints;
   final List<TextInputFormatter>? inputFormatters;
+  final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
   @override
@@ -43,6 +45,7 @@ class AppTextField extends StatelessWidget {
             autofillHints: autofillHints,
             inputFormatters: inputFormatters,
             autocorrect: false,
+            onChanged: onChanged,
             onSubmitted: onSubmitted,
             decoration: InputDecoration(
               filled: true,

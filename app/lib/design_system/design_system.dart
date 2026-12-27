@@ -5,6 +5,7 @@ export 'components/empty_state.dart';
 export 'components/fixture_ticker.dart';
 export 'components/notice.dart';
 export 'components/percentile_bar.dart';
+export 'components/pitch.dart';
 export 'components/player_pitch_card.dart';
 export 'components/player_row.dart';
 export 'components/price_tag.dart';

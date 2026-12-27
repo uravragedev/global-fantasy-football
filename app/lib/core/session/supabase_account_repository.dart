@@ -7,8 +7,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class SupabaseAccountRepository implements AccountRepository {
   const SupabaseAccountRepository(this._client);
 
-  static const _timeout = Duration(seconds: 15);
-
   final SupabaseClient _client;
 
   @override
@@ -26,10 +24,10 @@ class SupabaseAccountRepository implements AccountRepository {
 
   @override
   Future<void> sendCode(String email) =>
-      _guard(() => _client.auth.signInWithOtp(email: email));
+      guardRequest(() => _client.auth.signInWithOtp(email: email));
 
   @override
-  Future<void> verifyCode(String email, String code) => _guard(
+  Future<void> verifyCode(String email, String code) => guardRequest(
     () =>
         _client.auth.verifyOTP(email: email, token: code, type: OtpType.email),
   );
@@ -41,7 +39,7 @@ class SupabaseAccountRepository implements AccountRepository {
   }) async {
     final userId = _userId;
     try {
-      await _guard(
+      await guardRequest(
         () => _client.from('profiles').insert({
           'user_id': userId,
           'username': username,
@@ -60,7 +58,7 @@ class SupabaseAccountRepository implements AccountRepository {
 
   @override
   Future<List<String>> suggestUsernames(String taken) async {
-    final names = await _guard(
+    final names = await guardRequest(
       () => _client.rpc<List<dynamic>>(
         'suggest_usernames',
         params: {'p_username': taken},
@@ -72,7 +70,7 @@ class SupabaseAccountRepository implements AccountRepository {
   @override
   Future<SessionStatus> loadStatus() async {
     if (!await _hasProfile()) return SessionStatus.needsProfile;
-    final squads = await _guard(
+    final squads = await guardRequest(
       () => _client
           .from('squads')
           .select('id, seasons!inner(status)')
@@ -86,7 +84,7 @@ class SupabaseAccountRepository implements AccountRepository {
   @override
   Future<void> signOut() async {
     try {
-      await _guard(_client.auth.signOut);
+      await guardRequest(_client.auth.signOut);
     } on AppFailure {
       // The session on this phone is already gone. Only the server missed it.
     }
@@ -97,7 +95,7 @@ class SupabaseAccountRepository implements AccountRepository {
       (throw const AppFailure(FailureCodes.sessionExpired));
 
   Future<bool> _hasProfile() async {
-    final row = await _guard(
+    final row = await guardRequest(
       () => _client
           .from('profiles')
           .select('user_id')
@@ -105,13 +103,5 @@ class SupabaseAccountRepository implements AccountRepository {
           .maybeSingle(),
     );
     return row != null;
-  }
-
-  Future<T> _guard<T>(Future<T> Function() call) async {
-    try {
-      return await call().timeout(_timeout);
-    } on Exception catch (error) {
-      throw failureFrom(error);
-    }
   }
 }

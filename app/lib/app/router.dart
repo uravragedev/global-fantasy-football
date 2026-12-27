@@ -1,6 +1,7 @@
 import 'package:app/app/app_shell.dart';
 import 'package:app/app/placeholder_screen.dart';
 import 'package:app/app/redirects.dart';
+import 'package:app/app/tab_actions.dart';
 import 'package:app/core/config/env.dart';
 import 'package:app/core/session/invite_store.dart';
 import 'package:app/core/session/session_controller.dart';
@@ -9,6 +10,9 @@ import 'package:app/features/gallery/gallery_screen.dart';
 import 'package:app/features/onboarding/presentation/profile_screen.dart';
 import 'package:app/features/onboarding/presentation/sign_in_screen.dart';
 import 'package:app/features/onboarding/presentation/welcome_screen.dart';
+import 'package:app/features/team/presentation/edit_squad_screen.dart';
+import 'package:app/features/team/presentation/team_screen.dart';
+import 'package:app/features/team/presentation/test_squad_screen.dart';
 import 'package:app/l10n/generated/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,13 +54,10 @@ GoRouter appRouter(Ref ref) {
         builder: (context, state) =>
             ProfileScreen(inviteCode: inviteCodeIn(state.uri)),
       ),
-      _screen(
-        AppPaths.newSquad,
-        (l10n, state) => PlaceholderScreen(
-          title: l10n.screenSquadBuilder,
-          actionLabel: l10n.testSquad,
-          onAction: session.completeSquad,
-          links: {l10n.lookAround: AppPaths.discover},
+      GoRoute(
+        path: AppPaths.newSquad,
+        builder: (context, state) => TestSquadScreen(
+          onLookAround: () => router.go(AppPaths.discover),
         ),
       ),
       StatefulShellRoute.indexedStack(
@@ -64,18 +65,17 @@ GoRouter appRouter(Ref ref) {
         branches: [
           _tab(
             AppPaths.team,
-            (l10n, state) => PlaceholderScreen(
-              title: l10n.tabTeam,
-              isTabRoot: true,
-              links: {
-                l10n.screenEditSquad: '/team/edit',
-                l10n.screenPacks: '/market/packs',
-              },
+            (l10n, state) => TeamScreen(
+              actions: const [TabActions()],
+              onEditSquad: () => router.go(AppPaths.editSquad),
+              onBuildSquad: () => router.go(AppPaths.newSquad),
+              onOpenPlayer: (id) => router.push<void>('/player/$id').ignore(),
             ),
             [
               _screen(
                 'edit',
-                (l10n, state) => PlaceholderScreen(title: l10n.screenEditSquad),
+                (l10n, state) =>
+                    EditSquadScreen(onClose: () => router.go(AppPaths.team)),
               ),
             ],
           ),

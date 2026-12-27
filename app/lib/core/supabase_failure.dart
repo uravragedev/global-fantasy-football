@@ -4,6 +4,15 @@ import 'dart:io';
 import 'package:app/core/app_failure.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+/// Runs a request with a time limit. Throws only [AppFailure].
+Future<T> guardRequest<T>(Future<T> Function() request) async {
+  try {
+    return await request().timeout(const Duration(seconds: 15));
+  } on Exception catch (error) {
+    throw failureFrom(error);
+  }
+}
+
 /// Turns any error of the Supabase client into an [AppFailure].
 AppFailure failureFrom(Exception error) => switch (error) {
   AppFailure() => error,
@@ -38,5 +47,7 @@ AppFailure failureFrom(Exception error) => switch (error) {
   PostgrestException(code: 'PGRST301' || 'PGRST303') => const AppFailure(
     FailureCodes.sessionExpired,
   ),
+  // `raise exception` in our own functions. The message is the code.
+  PostgrestException(code: 'P0001', :final message) => AppFailure(message),
   _ => const AppFailure(FailureCodes.unknown),
 };

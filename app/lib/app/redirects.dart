@@ -9,6 +9,7 @@ abstract final class AppPaths {
   static const settings = '/settings';
 
   static const team = '/team';
+  static const editSquad = '/team/edit';
   static const market = '/market';
   static const discover = '/discover';
   static const leagues = '/leagues';

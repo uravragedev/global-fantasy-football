@@ -3,6 +3,8 @@ import 'package:app/core/config/env.dart';
 import 'package:app/core/session/account_repository.dart';
 import 'package:app/core/session/invite_store.dart';
 import 'package:app/core/session/supabase_account_repository.dart';
+import 'package:app/features/team/data/squad_repository.dart';
+import 'package:app/features/team/data/supabase_squad_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -11,21 +13,31 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   final invites = await PreferencesInviteStore.open();
-  final accounts = await _connectAccounts();
+  final client = await _connect();
   runApp(
     ProviderScope(
       overrides: [
         inviteStoreProvider.overrideWithValue(invites),
-        accountRepositoryProvider.overrideWithValue(accounts),
+        accountRepositoryProvider.overrideWithValue(
+          client == null
+              ? const UnconfiguredAccountRepository()
+              : SupabaseAccountRepository(client),
+        ),
+        squadRepositoryProvider.overrideWithValue(
+          client == null
+              ? const UnconfiguredSquadRepository()
+              : SupabaseSquadRepository(client),
+        ),
       ],
       child: const App(),
     ),
   );
 }
 
-Future<AccountRepository> _connectAccounts() async {
+/// Null when the build has no key.
+Future<SupabaseClient?> _connect() async {
   const key = Env.supabasePublishableKey;
-  if (key.isEmpty) return const UnconfiguredAccountRepository();
+  if (key.isEmpty) return null;
   if (key.startsWith('sb_secret_')) {
     throw StateError('Never put a secret Supabase key in the app.');
   }
@@ -39,5 +51,5 @@ Future<AccountRepository> _connectAccounts() async {
       requestTimeout: Duration(seconds: 6),
     ),
   );
-  return SupabaseAccountRepository(supabase.client);
+  return supabase.client;
 }

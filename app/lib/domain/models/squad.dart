@@ -22,8 +22,10 @@ abstract class SquadPlayer with _$SquadPlayer {
 
   bool get isStarter => slot <= 11;
 
-  bool isLockedAt(DateTime now) =>
-      isEligible && locksAt != null && !now.isBefore(locksAt!);
+  bool hasStartedAt(DateTime now) =>
+      locksAt != null && !now.isBefore(locksAt!);
+
+  bool isLockedAt(DateTime now) => isEligible && hasStartedAt(now);
 
   bool get isCardPlayer => cardMarketPriceTenths != null;
 
@@ -56,4 +58,14 @@ abstract class Squad with _$Squad {
     @Default(0) int hitPoints,
     @Default(false) bool isEntryGameweek,
   }) = _Squad;
+
+  const Squad._();
+
+  SquadPlayer player(int id) => players.firstWhere((p) => p.playerId == id);
+
+  /// The order that `save_lineup` and `save_squad` expect.
+  List<int> get idsInSlotOrder => [
+    for (final p in [...players]..sort((a, b) => a.slot.compareTo(b.slot)))
+      p.playerId,
+  ];
 }

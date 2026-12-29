@@ -14,10 +14,13 @@ repo/
 │  │  ├─ main_production.dart
 │  │  ├─ app/
 │  │  │  ├─ app.dart             # MaterialApp.router
-│  │  │  ├─ router.dart          # all routes and redirects
+│  │  │  ├─ router.dart          # all routes
+│  │  │  ├─ redirects.dart       # who may open what, as a pure function
+│  │  │  ├─ app_shell.dart       # the five tabs
 │  │  │  └─ bootstrap.dart       # Supabase, Sentry, RevenueCat init
 │  │  ├─ core/
 │  │  │  ├─ config/              # Env, remote config
+│  │  │  ├─ session/             # signed out, needs a squad, ready
 │  │  │  ├─ errors/              # AppFailure, RPC code mapping
 │  │  │  ├─ network/             # CdnClient, connectivity
 │  │  │  ├─ storage/             # Drift database, secure storage

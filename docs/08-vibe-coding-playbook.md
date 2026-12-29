@@ -252,9 +252,12 @@ swap and locked cards.
 **P14: Catalogue snapshot and local database**
 ```text
 CONTEXT: docs/03 3.1, CDN contracts in docs/04 4.5.
-TASK: Worker publisher for manifest.json and catalogue/{hash}.json.gz to R2 with correct cache headers. In the app:
+TASK: Worker publisher for manifest.json and catalogue/{hash}.json.gz to a private R2 bucket with correct cache
+headers. The file gate (docs/03 3.1, docs/04 4.5): signed 1-hour passes, two active keys, rate limits. In the app:
 ManifestController (60 s, foreground only), download, import to Drift in an isolate, and indexed queries.
 ACCEPTANCE:
+- A file cannot be read without a pass, with an expired pass or with a changed pass, also when it is cached.
+- The pass contains no user data. It works before sign-up.
 - An unchanged hash downloads nothing.
 - A corrupt or partial file keeps the old catalogue.
 - Importing 15,000 players does not drop frames.

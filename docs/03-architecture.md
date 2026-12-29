@@ -18,7 +18,7 @@ flowchart LR
     EF[Edge Functions]
   end
   subgraph Cloudflare
-    R2[(R2 storage)] --> CDN[CDN]
+    R2[(Private R2 storage)] --> GATE[File gate Worker + cache]
   end
   APP[Flutter app]
   RC[RevenueCat]
@@ -30,11 +30,26 @@ flowchart LR
   PUSH --> FCM --> APP
   APP -->|sign in| AUTH
   APP -->|RPC, own data| DB
-  APP -->|catalogue, live, profiles| CDN
+  APP -->|short-lived pass, then catalogue, live, profiles| GATE
   APP -->|purchase| RC -->|webhook| EF --> DB
 ```
 
-**The rule that keeps costs flat:** data shared by all users (catalogue, live points, player profiles) is served as static files from the CDN. Supabase only serves data that belongs to one user. App users never cause a data-provider call.
+**The rule that keeps costs flat:** data shared by all users (catalogue, live points, player profiles) is served as static files from Cloudflare, called "the CDN" in these documents. Supabase only serves data that belongs to one user. App users never cause a data-provider call.
+
+### Private data files
+
+Sportmonks allows our CDN files, and recommends that they are reachable only through our app (3.3). So the R2 bucket is private and a small Cloudflare Worker, the **file gate**, stands in front of it.
+
+1. The app asks the gate for a pass. The pass is signed, lasts 1 hour and holds no user data. It is not an account, so people can browse before they sign up.
+2. Every file request carries the pass. The gate checks the signature and expiry, then answers from the cache or the bucket. No valid pass: 401.
+3. Passes and downloads are rate-limited per connection. The limits are settings, to be tuned in beta because many phones can share one address.
+4. The signing key is a Cloudflare secret. Two keys can be valid at once, so a key can be replaced without breaking open apps.
+
+- **What this does not do:** a determined person can imitate the app and still get a pass. App Attest (iOS) and Play Integrity (Android) can be added at the gate later if the logs show copying.
+- **Always:** files hold only the fields a screen needs, with our own IDs. Raw provider responses stay in a separate private bucket and are never served.
+- **Cost:** 40,000 daily users × 20 live polls × 30 days is 24 million requests. At [Cloudflare's prices](https://developers.cloudflare.com/workers/platform/pricing/) of $5 for the first 10 million and $0.30 per extra million, that is about $9 a month.
+
+Built in P14.
 
 ## 3.2 Stack
 
@@ -46,7 +61,7 @@ flowchart LR
 | Engine | Pure TypeScript package | Same code in worker, tests and simulations | SQL-only scoring: hard to unit test |
 | Squad scoring | SQL function (D4) | Works on data already in Postgres | – |
 | Scheduling | `croner` in the worker, `job_runs` for idempotency | One place to look | pg_cron plus worker |
-| Shared reads | Cloudflare R2 + CDN | No egress fee, so traffic spikes cost little | Supabase Realtime: per-message and connection fees |
+| Shared reads | Private Cloudflare R2 behind a gate Worker with cache | No egress fee, so traffic spikes cost little; files are not public | Supabase Realtime: per-message and connection fees |
 | Push | Firebase Cloud Messaging | Free, both platforms | OneSignal: another data processor |
 | Purchases | RevenueCat | Receipt checks and refunds on both stores | Own receipt server |
 | Crashes / analytics | Sentry / PostHog (EU region) | Good Flutter SDKs, EU hosting | Firebase Analytics: weaker data-location story |
@@ -65,7 +80,7 @@ Facts read in December 2026. Confirm during the trial.
 | xA, progressive carries, heat maps | No evidence of support | Not in the published player stat types |
 | Rate limits | 7,500 / 75,000 / 150,000 requests a day | 2,000 / 2,500 / 3,000 calls per entity per hour |
 | Price | $19 / $29 / $39 a month ([RapidAPI listing](https://rapidapi.com/api-sports/api/api-football/pricing)) | €29 / €99 / €249, plus xG Basic €19 / €69 / €99 |
-| Commercial rights | Terms grant no commercial rights over competitions; clearance is on you ([terms](https://www.api-football.com/terms)) | Terms page says material is for [personal and non-commercial use](https://www.sportmonks.com/terms-of-service/) |
+| Commercial rights | Terms grant no commercial rights over competitions; clearance is on you ([terms](https://www.api-football.com/terms)) | **Confirmed in writing** in December 2026 for our app, with storage. The [public terms](https://www.sportmonks.com/terms-of-service/) still say non-commercial, so keep the email |
 
 **Recommendation: Sportmonks Growth + xG Basic, €168 a month.**
 
@@ -73,12 +88,22 @@ Facts read in December 2026. Confirm during the trial.
 - Clearances and blocks are needed for the defensive bonus.
 - xG Basic delivers after full time, which is enough: xG feeds weekly prices, not live points.
 
+**What Sportmonks confirmed by email (December 2026):**
+
+- Growth with xG Basic may be used for the commercial app, including cosmetics revenue.
+- We may show scores, player statistics and our own fantasy points. We may not resell or redistribute the raw API data.
+- We may store the data, including past seasons. Showing the underlying data in public needs an active subscription.
+- No extra licence and no credit line are needed. Photos and logos are not covered and stay out of the app.
+
+- **Our own CDN files (Art. 6.2):** allowed, if they only power our app and are not offered as an API, dataset or feed. Sportmonks recommends that the files are not open to unrestricted downloading. See 3.1.
+- **One domain (Art. 5.6):** one Growth subscription covers the iOS app, the Android app and the website, as one product. A separate app or website later may need its own licence.
+
 **Two conditions before you pay:**
 
-1. **Written commercial permission.** The terms wording conflicts with the product being sold for commercial apps. Email Sportmonks in week 1 describing the app, the 30 leagues, cosmetics revenue and data caching. Do not launch on an assumption.
-2. **Coverage check.** Sportmonks' leagues endpoint returns [only the leagues in your subscription](https://docs.sportmonks.com/v3/endpoints-and-entities/endpoints/leagues/get-all-leagues), so start the trial on Growth with xG and select the 30 launch leagues first. Then pull the last 10 matches of all 30 leagues. Require ≥ 95% complete minutes and lineups and ≥ 90% ratings. Swap any league that fails (reserve list: Croatia, Czechia, Serbia, Chile, Ecuador, India).
+1. **Written commercial permission: done.** Keep a PDF of the email outside the repository.
+2. **Coverage check: open.** Sportmonks' leagues endpoint returns [only the leagues in your subscription](https://docs.sportmonks.com/v3/endpoints-and-entities/endpoints/leagues/get-all-leagues), so start the trial on Growth with xG and select the 30 launch leagues first. Then pull the last 10 matches of all 30 leagues. Require ≥ 95% complete minutes and lineups and ≥ 90% ratings. Swap any league that fails (reserve list: Croatia, Czechia, Serbia, Chile, Ecuador, India).
 
-**If Sportmonks says no**, in this order:
+**Fallback, if Sportmonks ever withdraws or fails the coverage check**, in this order:
 
 1. **API-Football Ultra** with estimated xG for all leagues. Its terms also leave commercial clearance to you, so ask the same questions.
 2. **Transfermarkt, only under a written licence.** Its terms [forbid bots, scraping and other automated copying](https://hproxy.com/blog/proxies-for-transfermarkt) (section 11.1, quoted there; read the current terms before writing to them). Unofficial "Transfermarkt APIs" copy the same data, so they do not solve this. Do not add a scraper.
@@ -183,13 +208,13 @@ Send in batches of 500, respect quiet hours, delete invalid tokens.
 | Supabase staging project | 10 | 10 | 10 |
 | Sportmonks Growth + xG Basic (€168) | 197 | 197 | 197 |
 | Worker | 7 | 10 | 40 |
-| Cloudflare R2 + CDN | 1 | 5 | 25 |
+| Cloudflare R2 and file gate | 5 | 10 | 35 |
 | Sentry | 0 | 29 | 80 |
 | PostHog | 0 | 15 | 200 |
 | Email | 0 | 20 | 90 |
 | RevenueCat | 0 | 0 | 118 |
 | Apple, Google, domain | 10 | 10 | 10 |
-| **Total** | **$250** | **$371** | **$1,020** |
+| **Total** | **$254** | **$376** | **$1,030** |
 | Per monthly user | $0.25 | $0.037 | $0.010 |
 
 - Checked prices: Supabase Pro is [$25 with 100,000 monthly users and 250 GB egress included](https://supabase.com/pricing), and Sportmonks as in 3.3.

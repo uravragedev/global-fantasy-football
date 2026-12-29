@@ -9,7 +9,7 @@
 
 | Gate | Date | Pass condition | If it fails |
 |---|---|---|---|
-| **M0 Data rights and coverage** | 17 Jan | Written commercial permission; 30 leagues pass the coverage check | Switch provider or swap leagues before building further |
+| **M0 Data rights and coverage** | 17 Jan | Written commercial permission (**done**); 30 leagues pass the coverage check (**open**) | Switch provider or swap leagues before building further |
 | **M1 Engine proven** | 28 Mar | Replay of 10 past gameweeks with 0 invariant failures | Cut the pricing demand term |
 | **M2 Closed alpha** | 25 Apr | 15 friends play a full gameweek without manual database fixes | Use buffer sprint 7 fully; cut Should items |
 | **M3 Beta** | 23 May | 100+ testers, crash-free ≥ 99%, weekly close under 30 min | Cut shop to 12 items |

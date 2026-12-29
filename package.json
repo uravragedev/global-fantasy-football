@@ -20,6 +20,7 @@
     "db:start": "supabase db start",
     "db:reset": "supabase db reset",
     "coverage:report": "tsx worker/scripts/coverage.ts",
+    "weekly": "tsx worker/scripts/weekly.ts",
     "app:setup": "node scripts/setup-app.mjs"
   },
   "devDependencies": {

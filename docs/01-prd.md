@@ -71,7 +71,7 @@ Assumption: the FPL and Sorare rows reflect general product knowledge, not a fre
 | US-20 | I can show players I signed before they were popular | Profile shows ownership when signed and now |
 | US-18 | I can find players from leagues I don't follow | One suggestion per league in Discover, and a market filter |
 
-**After launch** (rules in D2 2.14, dates in D7 7.7)
+**Social features** (rules in D2 2.14)
 
 | ID | Story | Acceptance |
 |---|---|---|
@@ -92,8 +92,8 @@ Assumption: the FPL and Sorare rows reflect general product knowledge, not a fre
 | Scoring engine, multipliers, weekly prices | | Knockout cups, draft mode | Web app |
 | Analytics profile | Spanish and Portuguese (Brazil) | More leagues (Croatia, Czechia, Nigeria, India) | User-generated images |
 | Private H2H leagues, preset reactions | | Goal-celebration animations beyond 4 | |
-| 6 global leagues, leaderboards | | Rivalry page, league awards, theme weeks, country vs country, co-managers (planned, D7 7.7) |  |
-| | | Scout subscription with deeper data views (not gameplay) | |
+| Rivalry page, league awards, theme weeks, country weeks, co-managers | | | |
+| 6 global leagues, leaderboards | | Scout subscription with deeper data views (not gameplay) | |
 | 40 cosmetics, shop, inventory | | | |
 | Earned coins and regional packs | | | |
 | Shareable result card | | | |

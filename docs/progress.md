@@ -11,6 +11,7 @@
 | P07 Sign-in | Email code, onboarding and browsing done. Not tried with a real Supabase project. Apple and Google wait for developer accounts |
 | P10 Scoring engine | Done. All golden vectors match. Uses test matches until P09 brings real ones |
 | P13 Team screen | Lineup mode and Edit squad done. Not tried with a real Supabase project or on a phone. Uses a generated test squad until P15 |
+| P32–P36 Social features | Done on `social-features`: awards, rivalry, theme weeks, country weeks, co-managers, and the basic part of P20 (create, join, start, table). Checked with a simulated season of 231 managers. Not tried on a phone. The weekly job (P16) still has to call them |
 
 **Next:** try P07 and P13 with the staging project (docs/manual-tests.md). P08 waits for the coverage check.
 
@@ -31,7 +32,8 @@
 - The free season-pass track is cut. Its 5 days were never in the capacity table, so this frees no time.
 
 **Decisions on 29 December 2026**
-- Five social features added after launch: league awards, rivalry page, theme weeks, country vs country and co-managers (docs/02 2.14, dates in docs/07 7.7, prompts P32–P36).
+- Five social features: league awards, rivalry page, theme weeks, country weeks and co-managers (docs/02 2.14, prompts P32–P36). Built right away instead of after launch.
+- Someone who already has a squad cannot become a co-manager.
 - PRs #1 to #5 merged into `main`. The Android app builds.
 
 **Changes made while building**

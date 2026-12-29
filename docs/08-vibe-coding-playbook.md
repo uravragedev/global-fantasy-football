@@ -420,7 +420,7 @@ ACCEPTANCE:
 TEST: Each acceptance line, and a user with no squad.
 ```
 
-### Social features after launch
+### Social features (built in December 2026, kept for repairs)
 
 **P32: League awards** (needs P16, P20)
 ```text

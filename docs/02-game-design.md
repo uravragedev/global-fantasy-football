@@ -591,7 +591,7 @@ All numbers live in `app_config.packs`, so they can change without an app releas
 7. A squad's `coins` equal the sum of its `coin_transactions`, and never go below 0.
 8. No squad has more than 3 card players after a save.
 
-## 2.14 Social features after launch
+## 2.14 Social features
 
 None of these changes points, prices or transfers. Numbers marked **(setting)** live in `app_config`, so they can change without an app release.
 
@@ -608,7 +608,7 @@ Given in every private league when the gameweek is final.
 
 | Award | Goes to |
 |---|---|
-| Best captain | Most points from the captain, after doubling |
+| Best captain | Most points from the captain, after doubling. The vice-captain counts when he took over |
 | Worst bench | Most points left on the bench after auto-subs. Bench Boost users are left out |
 | Best find | The starter with the most points among players under 5% owned **(setting)** at the start of the gameweek |
 
@@ -621,7 +621,7 @@ Given in every private league when the gameweek is final.
 - One gameweek in four **(setting)** has an optional challenge. Users join with one tap before their first player locks.
 - The score is a filtered view of the squad they already have, like the themed global leagues. **The best five matching starters count**, without captain doubling. So nobody has to rebuild a squad, and one with six matching players has no edge over one with five.
 - First themes: under-21s on the first day of the gameweek; no top-5 leagues (ENG1, ESP1, ITA1, GER1, FRA1); under 5% owned; one player per continent.
-- Players without a known birth date do not match an age theme, and the app says so on the player.
+- Players without a known birth date do not match an age theme.
 - The theme is announced 2 gameweeks ahead, so users can plan transfers.
 - Reward: the top 5% get a dated badge. No coins.
 

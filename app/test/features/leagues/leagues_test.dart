@@ -57,15 +57,15 @@ void main() {
     testWidgets('one failed part leaves the others', (tester) async {
       final app = await open(
         tester,
-        prepare: (leagues) => leagues
-          ..mine = []
-          ..failNext = FailureCodes.offline,
+        // The theme is asked for first, so it gets the failure.
+        prepare: (leagues) => leagues.failNext = FailureCodes.offline,
       );
       expect(find.textContaining('could not reach'), findsOneWidget);
-      expect(find.text('Under-21s only'), findsOneWidget);
+      expect(find.text('Lagos Legends'), findsOneWidget);
       expect(find.textContaining('Your score counts'), findsOneWidget);
       await app.tap('Try again');
-      expect(find.textContaining('better with rivals'), findsOneWidget);
+      expect(find.text('Under-21s only'), findsOneWidget);
+      expect(find.textContaining('could not reach'), findsNothing);
     });
   });
 
@@ -100,6 +100,11 @@ void main() {
       await open(tester, prepare: (leagues) => leagues.theme = null);
       expect(find.text('Theme week'), findsNothing);
     });
+  });
+
+  testWidgets('invites friends when there is no league yet', (tester) async {
+    await open(tester, prepare: (leagues) => leagues.mine = []);
+    expect(find.textContaining('better with rivals'), findsOneWidget);
   });
 
   group('League', () {
@@ -184,7 +189,9 @@ void main() {
       Future<void> change() async {
         await app.tap('Change country');
         await app.enter('Search countries', 'ghana');
-        await app.tap('Ghana');
+        // The screen under the sheet can show the same name.
+        await tester.tap(find.text('Ghana').last);
+        await tester.pumpAndSettle();
       }
 
       await change();

@@ -1,4 +1,5 @@
 import 'package:app/core/session/session_controller.dart';
+import 'package:app/design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../app/app_driver.dart';
@@ -72,10 +73,10 @@ void main() {
     expect(app.location, '/squad/new/co-manager');
     await app.enter('Invite code', ' a1b2 ');
     app.coManagers.failNext = 'INVITE_INVALID';
-    await tester.tap(find.text('Become a co-manager').last);
+    await tester.tap(find.widgetWithText(AppButton, 'Become a co-manager'));
     await tester.pumpAndSettle();
     expect(find.textContaining('wrong, used or too old'), findsOneWidget);
-    await tester.tap(find.text('Become a co-manager').last);
+    await tester.tap(find.widgetWithText(AppButton, 'Become a co-manager'));
     await tester.pumpAndSettle();
     expect(app.coManagers.calls.last, 'accept a1b2');
     expect(app.location, '/team');

@@ -2043,19 +2043,29 @@ The app asks for a new pass once after a 401. It never retries in a loop.
 
 The view returns criteria 1–2. The client applies 3–5 only to tied rows; private leagues have 20 members at most.
 
-## 4.6b Proposed for the features after launch
+## 4.6b Social features (migrations 0014 to 0018)
 
-Not in the database yet. Each prompt (P32–P36) writes its own migration, after approval.
+The SQL is in `supabase/migrations`. Settings are in `app_config.social` and `app_config.themes`.
 
-| Feature | Proposal | Already there |
-|---|---|---|
-| Rivalry | Read function `get_rivalry(p_opponent_user_id)`; index on `h2h_matches` by both squads | `h2h_matches` keeps every result |
-| League awards | Table `league_awards` (fantasy league, gameweek, award, squad, player, value); function `award_league_titles(p_gameweek_id)` in the finalise job | `player_prices.ownership_pct` per gameweek; `lineup_players` |
-| Theme weeks | New `rule` keys `max_age`, `exclude_leagues`, `max_ownership`, `one_per_confederation`, `best_of`; `refresh_league_points` reads them | `fantasy_leagues.kind = 'event'`, joining, rewards |
-| Country vs country | Tables `country_gameweeks` and `country_matches`; `country_code` copied to `squad_gameweeks` when the gameweek opens | `profiles.country_code` |
-| Co-managers | Table `squad_managers` (squad, user, season, role), unique by season and user; table `squad_invites`; table `squad_changes` for the log | Ownership is checked in `assert_owner` and `my_squad_ids`, plus the functions that read `squads.user_id` |
+| Migration | Adds |
+|---|---|
+| 0014 awards | `league_awards`; `award_league_titles(gameweek)` |
+| 0015 rivalry | `get_rivalry(opponent)`: every final week against one user, newest first |
+| 0016 themes | Rule keys `under_age`, `exclude_leagues`, `max_ownership`, `one_per_confederation`, `best_of`; `create_theme_weeks()`, `finish_theme_week(gameweek)`, `get_theme_matches(league)`. `refresh_league_points` now leaves out players who were not eligible |
+| 0017 countries | `country_matches`, view `country_standings`, `squad_gameweeks.counts_for`, `squad_changes` (who changed what, which also decides who is active); `change_country`, `open_country_week`, `resolve_country_week`, `award_country_title` |
+| 0018 co-managers | `squad_co_managers`, `squad_invites`; `invite_co_manager`, `accept_co_manager_invite`, `remove_co_manager`, `get_squad_managers`, `get_squad_log`. `my_squad_ids` and `assert_owner` include the co-manager |
 
-**Risk in co-managers:** `squads.user_id` deletes the squad with the account. That has to change first, together with every function that reads it.
+**The weekly close (P16) must call:**
+
+1. `close_social_week(gameweek)` once that gameweek is `final`. It gives awards, finishes the theme and settles the countries. Call it again after a correction.
+2. `open_social_week(gameweek)` after `roll_gameweek` opened the next one. It announces themes and pairs the countries.
+3. `award_country_title(season)` when the season ends.
+
+**User RPC errors:** `LEAGUE_NOT_FOUND`, `LEAGUE_STARTED`, `LEAGUE_FULL`, `LEAGUE_LIMIT`, `NOT_ENOUGH_MEMBERS`, `THEME_CLOSED`, `COUNTRY_INVALID`, `COUNTRY_LOCKED`, `INVITE_INVALID`, `ALREADY_HAS_SQUAD`, `ALREADY_CO_MANAGER`, `CO_MANAGER_EXISTS`, `SQUAD_NOT_FOUND`, `ACCOUNT_SUSPENDED`.
+
+**One squad per person:** creating a squad and accepting an invite both lock the profile first, so doing both at once gives one squad.
+
+**Deleting an account:** a trigger on `profiles` hands squads with a co-manager over, with the private leagues that the owner created that season.
 
 ## 4.7 Volume estimates (season 1)
 

@@ -319,6 +319,13 @@ flowchart TD
 - Empty: "Football is better with rivals. Start a league or join one."
 - The owner sees "Start league" with the member count, and a warning that nobody can join afterwards.
 
+After launch (D2 2.14):
+
+- **Awards:** three cards above the table after each gameweek, with player and points. The history sits in an Awards tab. They can go on the result card.
+- **Rivalry:** tap a friend's name in a match or table. Big score in the middle ("7 – 4"), then streak, biggest win and last five results. Empty: "You have not played each other yet."
+- **Theme week:** card at the top of Leagues with the theme, a Join button and "3 of 5 matching players". Matching cards get a marker in Team.
+- **Country:** this week's match, the table and "Your score counted 58.4". Without a country: "Choose your country to join in."
+
 ### 8. Leaderboards
 
 - Segments: Friends, Country, Global. Friends = everyone in your private leagues.
@@ -338,6 +345,7 @@ flowchart TD
 - Banner, frame, title, username, country, badges (up to 3 featured).
 - Career: best gameweek, best rank, leagues won, and **Finds**: players bought under 5% ownership who later passed 15%, with the gameweek. This is the shareable proof of scouting.
 - Links: Inventory, Watchlist, Season history.
+- **Co-manager** (after launch): shows who runs the squad, Invite or Remove, and the change log. An invite opened by someone with a squad explains why he cannot accept.
 
 ### 11. Settings
 

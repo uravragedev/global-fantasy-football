@@ -98,8 +98,14 @@ Cut from the top when a gate slips. Do not cut quality of the engine, locks or a
 | When | Item | Condition |
 |---|---|---|
 | GW5 | Turn on ownership demand (`beta`) | ≥ 1,000 eligible squads |
+| September, by GW8 | League awards (3 days) and rivalry page (2 days): P32, P33 | Weekly close under 30 min |
 | September | Spanish, Brazilian Portuguese | Top non-English countries by installs |
+| October, by GW12 | Theme weeks (4 days): P34 | – |
 | October | Paid season pass | Conversion ≥ 1.5% |
-| December | Break-period event for paused leagues | – |
-| January 2028 | Knockout cups; 5 more leagues | Costs within plan |
+| November, by GW16 | Country vs country (4 days): P35 | ≥ 6 countries with 20 active squads |
+| December | Break-period event for paused leagues, built as a theme week | – |
+| January 2028 | Co-managers (10 days): P36 | No open problem with accounts or saving |
+| February 2028 | Knockout cups; 5 more leagues | Costs within plan |
 | Off-season 2028 | Moderated chat, draft mode | Retention targets met |
+
+The five social features (P32–P36) need about 23 developer days. They come after launch because the plan before it has one spare day. Awards and rivalry can be calculated back to GW1, so starting later loses nothing.

@@ -1,4 +1,4 @@
-import 'package:app/app/redirects.dart';
+import 'package:app/app/tab_actions.dart';
 import 'package:app/core/session/session_controller.dart';
 import 'package:app/design_system/design_system.dart';
 import 'package:app/l10n/generated/app_localizations.dart';
@@ -36,24 +36,6 @@ class PlaceholderScreen extends ConsumerWidget {
   /// the app from a link.
   final String? backTo;
 
-  static void _open(
-    BuildContext context,
-    SessionStatus status,
-    String location,
-  ) {
-    final instead = redirectFor(status, Uri.parse(location));
-    if (instead != null) return context.go(instead);
-    final isInTab = AppPaths.tabs.any(
-      (tab) => location == tab || location.startsWith('$tab/'),
-    );
-    // Screens outside the tabs open on top, so that back returns here.
-    if (isInTab) {
-      context.go(location);
-    } else {
-      context.push<void>(location).ignore();
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -66,26 +48,7 @@ class PlaceholderScreen extends ConsumerWidget {
             ? null
             : BackButton(onPressed: () => Navigator.maybePop(context)),
         title: Text(title),
-        actions: [
-          if (isTabRoot && !status.isSignedIn)
-            AppButton(
-              label: l10n.signIn,
-              kind: AppButtonKind.text,
-              onPressed: () => context.go(AppPaths.signIn),
-            ),
-          if (isTabRoot && status.isSignedIn) ...[
-            IconButton(
-              onPressed: () => _open(context, status, '/shop'),
-              icon: const Icon(Icons.shopping_bag_outlined),
-              tooltip: l10n.screenShop,
-            ),
-            IconButton(
-              onPressed: () => _open(context, status, AppPaths.settings),
-              icon: const Icon(Icons.settings_outlined),
-              tooltip: l10n.screenSettings,
-            ),
-          ],
-        ],
+        actions: [if (isTabRoot) const TabActions()],
       ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -103,7 +66,7 @@ class PlaceholderScreen extends ConsumerWidget {
               child: AppButton(
                 label: label,
                 kind: AppButtonKind.secondary,
-                onPressed: () => _open(context, status, location),
+                onPressed: () => openLocation(context, status, location),
               ),
             ),
         ],

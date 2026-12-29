@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { roundHalfUp } from '../../packages/engine/src/index.ts';
 import { configV1 } from '../../packages/engine/test/gameDesign.ts';
 import { ClientDatabase } from '../../worker/src/database.ts';
 import { scoreFixtures } from '../../worker/src/scoring/scoreFixtures.ts';
@@ -10,7 +11,6 @@ let db: ClientDatabase;
 beforeEach(async () => {
   h = await Harness.open();
   await h.seedFootball();
-  await h.rows('update scoring_configs set config = $1', JSON.stringify(configV1));
   db = new ClientDatabase(h.client);
 });
 afterEach(() => h.close());
@@ -50,6 +50,88 @@ const pointsIn = (player: number, gameweek = 1) =>
     gameweek,
   );
 const snapshot = () => h.rows('select * from player_fixture_points order by player_id, fixture_id');
+
+describe('values from the scoring config', () => {
+  const change = (values: object) =>
+    h.rows('update scoring_configs set config = config || $1::jsonb', JSON.stringify(values));
+
+  it('set the weight of the second fixture', async () => {
+    const player = h.player(1, 'FWD');
+    const [first, second] = [await fixture(1, 2), await fixture(3, 1)];
+    await play(player, first, { goals: 1 });
+    await play(player, second, { assists: 1 });
+    await change({ second_fixture_weight: 0.2 });
+    await scoreFixtures(db, [first, second]);
+    expect(await pointsIn(player)).toBe(7); // 6 + 5 x 0.2
+  });
+
+  it('round a negative half up, like the engine', async () => {
+    const values: [string, number, number][] = [
+      ['-1.55', 1, -1.5],
+      ['1.55', 1, 1.6],
+      ['-1.56', 1, -1.6],
+      ['-0.04', 1, 0],
+      ['2.5', 0, 3],
+    ];
+    for (const [value, decimals, expected] of values) {
+      const result = await h.value('select round_half_up($1, $2)', value, decimals);
+      expect(result).toBe(expected);
+      expect(roundHalfUp(Number(value), decimals)).toBe(expected);
+    }
+  });
+
+  it('set captain, triple captain, Spotlight and the cost of a transfer', async () => {
+    const user = await h.createUser();
+    await h.actAs(user);
+    const team = h.team();
+    const squad = await h.value(
+      'select create_squad($1, $2, $3, $4)',
+      'Test',
+      team,
+      team[9],
+      team[5],
+    );
+    await h.rows(
+      `insert into player_gameweek_points select unnest($1::bigint[]), 1, 2, 90, 1`,
+      team,
+    );
+    const total = () => h.value('select score_squad_gameweek($1, 1, true)', squad);
+    expect(await total()).toBe(24);
+    await change({ captain: 4 });
+    expect(await total()).toBe(28);
+    await h.rows(`update squad_gameweeks set chip = 'triple_captain'`);
+    await change({ triple_captain: 5 });
+    expect(await total()).toBe(30);
+    await h.rows(
+      `update squad_gameweeks set chip = 'spotlight', spotlight_player_id = $1`,
+      team[10],
+    );
+    await change({ spotlight: 3 });
+    expect(await total()).toBe(32); // 22 + 6 + 4
+
+    await h.rows(`update squad_gameweeks set chip = null, spotlight_player_id = null`);
+    await h.rows('select roll_gameweek(1, 2)');
+    await h.rows('update squads set free_transfers = 0');
+    await change({ hit: 6 });
+    const next = [...team];
+    next[14] = h.player(16, 'FWD');
+    const saved = await h.value<{ hit_points: number }>(
+      'select save_squad($1, $2, $3, $4, $5, $6)',
+      squad,
+      next,
+      team[9],
+      team[5],
+      [],
+      2,
+    );
+    expect(saved.hit_points).toBe(6);
+  });
+
+  it('stop the scoring when they are missing', async () => {
+    await h.rows(`update scoring_configs set config = '{}'`);
+    await h.expectError('SCORING_CONFIG', 'select score_squad_gameweek(1, 1, true)');
+  });
+});
 
 describe('scoreFixtures', () => {
   it('saves points, breakdown and gameweek total, and repeats without a change', async () => {

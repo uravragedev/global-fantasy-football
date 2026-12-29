@@ -1,4 +1,5 @@
 import 'package:app/domain/models/enums.dart';
+import 'package:app/domain/models/squad.dart';
 import 'package:app/domain/rules/lineup_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -105,6 +106,76 @@ void main() {
     test('does not move the armband for a bench reorder', () {
       final after = applySwap(buildSquad(), 13, 14);
       expect((after.captainId, after.viceCaptainId), (10, 6));
+    });
+  });
+
+  group('armbands', () {
+    Squad give(Squad squad, int id, {required bool isCaptain}) =>
+        applyArmband(squad, id, isCaptain: isCaptain);
+
+    test('go to a starter only', () {
+      final squad = buildSquad();
+      expect(checkArmband(squad, 9, now, isCaptain: true), isNull);
+      expect(
+        checkArmband(squad, 14, now, isCaptain: true),
+        ArmbandProblem.notStarting,
+      );
+      expect(give(squad, 9, isCaptain: true).captainId, 9);
+      expect(give(squad, 9, isCaptain: true).viceCaptainId, 6);
+    });
+
+    test('trade places when the vice-captain becomes captain', () {
+      final squad = give(buildSquad(), 6, isCaptain: true);
+      expect((squad.captainId, squad.viceCaptainId), (6, 10));
+      final back = give(squad, 6, isCaptain: false);
+      expect((back.captainId, back.viceCaptainId), (10, 6));
+    });
+
+    test('stay when the old or the new holder has started', () {
+      SquadPlayer started(SquadPlayer p) => p.copyWith(locksAt: past);
+      for (final slot in [9, 10]) {
+        expect(
+          checkArmband(
+            buildSquad(edit: {slot: started}),
+            9,
+            now,
+            isCaptain: true,
+          ),
+          ArmbandProblem.locked,
+        );
+      }
+      // The server checks the match only, also for a player who joined late.
+      expect(
+        checkArmband(
+          buildSquad(edit: {9: (p) => started(p).copyWith(isEligible: false)}),
+          9,
+          now,
+          isCaptain: true,
+        ),
+        ArmbandProblem.locked,
+      );
+      expect(
+        checkSwap(
+          buildSquad(edit: {15: (p) => started(p).copyWith(isEligible: false)}),
+          10,
+          15,
+          now,
+        ),
+        SwapProblem.locked,
+      );
+    });
+
+    test('never make the Spotlight player captain', () {
+      final squad = buildSquad(chip: Chip.spotlight, spotlightPlayerId: 6);
+      expect(
+        checkArmband(squad, 6, now, isCaptain: true),
+        ArmbandProblem.spotlight,
+      );
+      // The captain becomes vice, which would make the Spotlight vice captain.
+      expect(
+        checkArmband(squad, 10, now, isCaptain: false),
+        ArmbandProblem.spotlight,
+      );
     });
   });
 }

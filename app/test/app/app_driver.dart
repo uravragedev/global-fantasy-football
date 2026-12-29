@@ -3,13 +3,16 @@ import 'package:app/app/router.dart';
 import 'package:app/core/session/account_repository.dart';
 import 'package:app/core/session/invite_store.dart';
 import 'package:app/core/session/session_controller.dart';
+import 'package:app/core/time/clock_provider.dart';
 import 'package:app/design_system/design_system.dart';
+import 'package:app/features/team/data/squad_repository.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/fakes.dart';
+import '../features/team/fake_squads.dart';
 
 /// Starts the whole app the way a phone does.
 class AppDriver {
@@ -19,6 +22,8 @@ class AppDriver {
   final List<String> platformCalls = [];
   late FakeAccounts accounts;
   FakeInvites invites = FakeInvites();
+  FakeSquads squads = FakeSquads(team: buildTeam());
+  final FakeClock clock = FakeClock();
 
   Future<void> start({
     String link = '/',
@@ -28,6 +33,7 @@ class AppDriver {
     FakeAccounts? withAccounts,
   }) async {
     accounts = withAccounts ?? FakeAccounts(status: status);
+    squads.onCreated = () => accounts.serverStatus = SessionStatus.ready;
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = Size(360, height);
@@ -51,6 +57,8 @@ class AppDriver {
         overrides: [
           accountRepositoryProvider.overrideWithValue(accounts),
           inviteStoreProvider.overrideWithValue(invites),
+          squadRepositoryProvider.overrideWithValue(squads),
+          clockProvider.overrideWithValue(clock),
         ],
         child: const App(),
       ),

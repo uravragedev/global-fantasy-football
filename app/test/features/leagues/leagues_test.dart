@@ -175,13 +175,52 @@ void main() {
   });
 
   group('Country week', () {
-    testWidgets('shows the match and the table', (tester) async {
+    testWidgets('shows the newest result, the matches and the table', (
+      tester,
+    ) async {
       final app = await open(tester);
+      expect(
+        find.text('International break, Aug 9 to Aug 17'),
+        findsOneWidget,
+      );
       expect(find.text('45.1 – 48.2'), findsOneWidget);
+      expect(find.text('Match 1 of 2'), findsOneWidget);
       await app.tap('Your score counts for Nigeria.');
       expect(app.location, '/leagues/country');
-      expect(find.text('Rest of the world'), findsOneWidget);
+      // The second result is still secret. Only its time is known.
+      expect(find.text('Nigeria v Rest of the world'), findsOneWidget);
+      expect(find.textContaining('Tue, Aug 17'), findsOneWidget);
+      expect(find.text('Scores from gameweek 10'), findsOneWidget);
       expect(find.text('5 won, 1 drawn, 3 lost'), findsOneWidget);
+    });
+
+    testWidgets('announces the next break', (tester) async {
+      await open(
+        tester,
+        prepare: (leagues) => leagues.country = countrySeason(
+          startsOn: DateTime.utc(2027, 9, 20),
+          matches: [],
+        ),
+      );
+      expect(
+        find.text('International break, Sep 20 to Sep 28'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('scores in the 2 gameweeks before the break'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('says when there are no more breaks', (tester) async {
+      await open(
+        tester,
+        prepare: (leagues) => leagues.country = countrySeason(
+          hasBreaks: false,
+          matches: [],
+        ),
+      );
+      expect(find.textContaining('no more international'), findsOneWidget);
     });
 
     testWidgets('changes the country once a season', (tester) async {
@@ -202,48 +241,39 @@ void main() {
       expect(find.textContaining('already changed'), findsOneWidget);
     });
 
-    testWidgets('asks for a country, or explains a missing week', (
+    testWidgets('asks for a country, or explains why nothing counts', (
       tester,
     ) async {
       await open(
         tester,
-        prepare: (leagues) => leagues.country = (
-          myCountry: null,
-          countsFor: null,
-          gameweek: 12,
-          match: null,
-          table: [],
-        ),
+        prepare: (leagues) =>
+            leagues.country = countrySeason(myCountry: null, matches: []),
       );
       expect(find.text('Choose your country to join in.'), findsOneWidget);
-      final app = await open(
+      await open(
         tester,
-        prepare: (leagues) => leagues.country = (
-          myCountry: 'NG',
-          countsFor: null,
-          gameweek: 12,
-          match: null,
-          table: [],
-        ),
+        prepare: (leagues) => leagues.country = countrySeason(matches: []),
       );
-      expect(find.textContaining('does not count this week'), findsOneWidget);
-      await app.go('/leagues/country');
-      expect(find.textContaining('table starts after'), findsOneWidget);
+      expect(find.textContaining('do not count in this break'), findsOneWidget);
     });
 
     testWidgets('shows a country that plays the average', (tester) async {
       await open(
         tester,
-        prepare: (leagues) => leagues.country = (
-          myCountry: 'NG',
-          countsFor: 'NG',
-          gameweek: 12,
-          match: (home: 'NG', away: null, homeScore: null, awayScore: null),
-          table: [],
+        prepare: (leagues) => leagues.country = countrySeason(
+          matches: [
+            countryMatch(
+              1,
+              kicksOffAt: DateTime.utc(2027, 8, 15, 18),
+              home: 'NG',
+              away: null,
+            ),
+          ],
         ),
       );
       expect(find.text('Average of all countries'), findsOneWidget);
       expect(find.text('v'), findsOneWidget);
+      expect(find.textContaining('Result: Sun, Aug 15'), findsOneWidget);
     });
   });
 }

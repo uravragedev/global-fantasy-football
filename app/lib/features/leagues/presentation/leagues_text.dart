@@ -7,6 +7,10 @@ extension LeaguesText on AppLocalizations {
   String teamName(String country) =>
       country == worldTeam ? restOfTheWorld : countryName(country);
 
+  /// The other team, or the average that a spare country plays against.
+  String opponentName(String? country) =>
+      country == null ? averageOfAll : teamName(country);
+
   String awardName(Award award) => switch (award) {
     Award.bestCaptain => awardBestCaptain,
     Award.worstBench => awardWorstBench,

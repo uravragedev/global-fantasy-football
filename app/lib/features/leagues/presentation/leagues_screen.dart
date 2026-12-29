@@ -37,7 +37,7 @@ class LeaguesScreen extends ConsumerWidget {
         onRefresh: () {
           ref
             ..invalidate(themeWeekProvider)
-            ..invalidate(countryWeekProvider);
+            ..invalidate(countrySeasonProvider);
           return ref
               .refresh(myLeaguesProvider.future)
               .then((_) {})
@@ -78,9 +78,10 @@ class LeaguesScreen extends ConsumerWidget {
             ],
             SectionTitle(l10n.countryWeek),
             AsyncView(
-              value: ref.watch(countryWeekProvider),
-              onRetry: () => ref.invalidate(countryWeekProvider),
-              builder: (week) => CountryCard(week: week, onOpen: onOpenCountry),
+              value: ref.watch(countrySeasonProvider),
+              onRetry: () => ref.invalidate(countrySeasonProvider),
+              builder: (season) =>
+                  CountryCard(season: season, onOpen: onOpenCountry),
             ),
             const SizedBox(height: AppSpacing.lg),
             AppButton(

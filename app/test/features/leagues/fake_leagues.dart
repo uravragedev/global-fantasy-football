@@ -81,18 +81,8 @@ class FakeLeagues implements LeaguesRepository {
       (name: 'Ivo Tarek', isStarter: false),
     ],
   );
-  CountryWeek country = (
-    myCountry: 'NG',
-    countsFor: 'NG',
-    gameweek: 12,
-    match: (home: 'BR', away: 'NG', homeScore: 45.1, awayScore: 48.2),
-    table: [
-      (country: 'BR', won: 6, drawn: 1, lost: 2, points: 19),
-      (country: 'NG', won: 5, drawn: 1, lost: 3, points: 16),
-      (country: 'WORLD', won: 4, drawn: 0, lost: 5, points: 12),
-      (country: 'US', won: 2, drawn: 0, lost: 7, points: 6),
-    ],
-  );
+  /// A break from Monday 9 to Tuesday 17 August. It is Saturday the 14th.
+  CountrySeason country = countrySeason();
 
   @override
   Future<List<LeagueSummary>> fetchMine() => _call('fetchMine', mine);
@@ -128,18 +118,13 @@ class FakeLeagues implements LeaguesRepository {
   }
 
   @override
-  Future<CountryWeek> fetchCountryWeek() => _call('fetchCountryWeek', country);
+  Future<CountrySeason> fetchCountrySeason() =>
+      _call('fetchCountrySeason', country);
 
   @override
   Future<void> changeCountry(String code) async {
     await _call('changeCountry $code', null);
-    country = (
-      myCountry: code,
-      countsFor: country.countsFor,
-      gameweek: country.gameweek,
-      match: country.match,
-      table: country.table,
-    );
+    country = countrySeason(myCountry: code);
   }
 
   Future<T> _call<T>(String name, T answer) async {
@@ -190,3 +175,65 @@ LeagueDetail lobbyDetail({required bool isOwner}) => (
   rows: [row(1, 'ada_1', 0, 0, 0), row(2, 'tunde', 0, 0, 0)],
   awards: const [],
 );
+
+CountryMatch countryMatch(
+  int round, {
+  required DateTime kicksOffAt,
+  String home = 'BR',
+  String? away = 'NG',
+  double? homeScore,
+  double? awayScore,
+}) => (
+  breakId: 1,
+  round: round,
+  gameweek: 9 + round,
+  countsFor: 'NG',
+  home: home,
+  away: away,
+  homeScore: homeScore,
+  awayScore: awayScore,
+  kicksOffAt: kicksOffAt,
+);
+
+CountrySeason countrySeason({
+  String? myCountry = 'NG',
+  DateTime? startsOn,
+  List<CountryMatch>? matches,
+  bool hasBreaks = true,
+}) {
+  final start = startsOn ?? DateTime.utc(2027, 8, 9);
+  return (
+    myCountry: myCountry,
+    breaks: [
+      if (hasBreaks)
+        (
+          id: 1,
+          startsOn: start,
+          endsOn: start.add(const Duration(days: 8)),
+          matches: 2,
+        ),
+    ],
+    matches:
+        matches ??
+        [
+          countryMatch(
+            1,
+            kicksOffAt: DateTime.utc(2027, 8, 12, 18),
+            homeScore: 45.1,
+            awayScore: 48.2,
+          ),
+          countryMatch(
+            2,
+            kicksOffAt: DateTime.utc(2027, 8, 17, 18),
+            home: 'NG',
+            away: 'WORLD',
+          ),
+        ],
+    table: const [
+      (country: 'NG', won: 5, drawn: 1, lost: 3, points: 16),
+      (country: 'BR', won: 4, drawn: 1, lost: 4, points: 13),
+      (country: 'WORLD', won: 4, drawn: 0, lost: 5, points: 12),
+      (country: 'US', won: 2, drawn: 0, lost: 7, points: 6),
+    ],
+  );
+}

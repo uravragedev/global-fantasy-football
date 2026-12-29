@@ -78,7 +78,14 @@ Facts read in December 2026. Confirm during the trial.
 1. **Written commercial permission.** The terms wording conflicts with the product being sold for commercial apps. Email Sportmonks in week 1 describing the app, the 30 leagues, cosmetics revenue and data caching. Do not launch on an assumption.
 2. **Coverage check.** Sportmonks' leagues endpoint returns [only the leagues in your subscription](https://docs.sportmonks.com/v3/endpoints-and-entities/endpoints/leagues/get-all-leagues), so start the trial on Growth with xG and select the 30 launch leagues first. Then pull the last 10 matches of all 30 leagues. Require ≥ 95% complete minutes and lineups and ≥ 90% ratings. Swap any league that fails (reserve list: Croatia, Czechia, Serbia, Chile, Ecuador, India).
 
-**Fallback:** API-Football Ultra with estimated xG for all leagues. Provider code sits behind one `ProviderClient` interface, so a switch touches one folder.
+**If Sportmonks says no**, in this order:
+
+1. **API-Football Ultra** with estimated xG for all leagues. Its terms also leave commercial clearance to you, so ask the same questions.
+2. **Transfermarkt, only under a written licence.** Its terms [forbid bots, scraping and other automated copying](https://hproxy.com/blog/proxies-for-transfermarkt) (section 11.1, quoted there; read the current terms before writing to them). Unofficial "Transfermarkt APIs" copy the same data, so they do not solve this. Do not add a scraper.
+
+   Even with a licence it could supply only squads, positions, ages, transfers and market values. It is not a source for the tackles, ratings, shots or live events that scoring needs, so it would sit beside a match-data provider, not replace one.
+
+Provider code sits behind one `ProviderClient` interface, so a switch touches one folder.
 
 ## 3.4 Ingestion pipeline
 
@@ -90,7 +97,7 @@ Facts read in December 2026. Confirm during the trial.
 | `poll_live` | Every 60 s while any match is live | One in-play call with events and lineup stats, all leagues |
 | `sync_final` | Full time +10 min, +2 h, +12 h, +24 h | Full stats, xG, ratings; the later passes catch corrections |
 | `close_gameweek` | Mon 10:00 | See 3.6 |
-| `finalise_gameweek` | Tue 10:00 | Auto-subs, H2H, themed leagues, leaderboards |
+| `finalise_gameweek` | Tue 10:00 | Auto-subs, H2H, themed leagues, leaderboards, then `award_gameweek_coins` |
 | `refresh_standings` | Daily 04:00 | Provisional totals without auto-subs |
 | `compute_analytics` | Daily 05:00 | Percentiles, form, roles, player files |
 | `grant_rewards` | Daily 06:00 | Leagues that finished |
@@ -148,7 +155,7 @@ Each step is a `job_runs` row keyed `close_gameweek:{gameweek_id}:{step}`, so a 
 4. Check price output against the limits in D2 2.10. On failure, keep old prices and alert.
 5. Write `player_prices` and `players.current_price` in one transaction.
 6. Update league `activity`; call `grant_relief_transfers` for newly dormant leagues.
-7. `roll_gameweek(from, to)`.
+7. `refresh_pack_pools(to)`, then `roll_gameweek(from, to)`.
 8. Publish catalogue, discovery and manifest. The market is open again.
 
 A match still running at 10:00 keeps scoring for its own gameweek. If the process passes 60 minutes, the manifest shows a maintenance banner and the developer is paged.
@@ -253,7 +260,7 @@ Use a free uptime monitor with heartbeat URLs. "Page" means a phone push to the 
 | Flutter logic | flutter_test, mocktail | Lineup rules, transfer preview, live totals |
 | Flutter UI | Widget and golden tests | Pitch, player card, radar; at 1.0× and 2.0× text |
 | End to end | Patrol, 4 journeys | Sign up → squad; transfer; join league by link; buy (sandbox) |
-| Season replay | Script | Replays 10 past gameweeks and checks the invariants in D2 2.12 |
+| Season replay | Script | Replays 10 past gameweeks and checks the invariants in D2 2.13 |
 | Load | k6 | Manifest and RPCs at 200 requests a second |
 
 The season replay catches more real bugs than any other test here. Build it early (D7, sprint 5).
@@ -272,10 +279,10 @@ The season replay catches more real bugs than any other test here. Build it earl
 
 **Apple**
 - [ ] Sign in with Apple offered beside Google
-- [ ] Age-rating questionnaire: Gambling **No**, Simulated Gambling **No**, Loot Boxes **No**, messaging answered accurately
+- [ ] Age-rating questionnaire: Gambling **No**, Simulated Gambling **No**, Loot Boxes: read the form's own definition and answer for **earned** random packs (nothing random is sold), messaging answered accurately
 - [ ] Privacy labels match the SDKs actually included
 - [ ] Small Business Program enrolment complete
-- [ ] Review note explains scoring, free entry and cosmetic-only rewards
+- [ ] Review note explains scoring, free entry, cosmetic-only purchases, and that coins and packs cannot be bought
 
 **Google**
 - [ ] Data Safety form, IARC rating, target audience 16+

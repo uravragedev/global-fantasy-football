@@ -4,6 +4,8 @@ import { at, Harness, swapped } from './harness.ts';
 const CREATE = 'select create_squad($1, $2, $3, $4)';
 const TRANSFER = 'select make_transfers($1, $2, $3, $4)';
 const LINEUP = 'select save_lineup($1, $2, $3, $4, $5)';
+const SAVE = 'select save_squad($1, $2, $3, $4, $5, $6)';
+const OPEN = 'select open_pack($1, $2::smallint, $3)';
 const CHIP = 'select activate_chip($1, $2, $3, $4)';
 
 let h: Harness;
@@ -64,7 +66,7 @@ describe('create_squad', () => {
       'SQUAD_COMPOSITION',
       CREATE,
       'Test',
-      [...team.slice(0, 14), h.player(16, 'MID')],
+      [...team.slice(0, 14), h.player(16, 'GK')],
       captain,
       vice,
     );
@@ -150,20 +152,33 @@ describe('make_transfers', () => {
 });
 
 describe('save_lineup', () => {
-  it('allows legal swaps only', async () => {
+  /** Swaps a bench defender for a midfielder, then asks for six midfielders to start. */
+  async function create6(squad: number, lineup: number[]): Promise<number[]> {
+    const next = [...lineup];
+    const benchDefender = next.findIndex(
+      (id, i) => i > 11 && [1, 2, 3, 4].some((d) => at(h.team(), d) === id),
+    );
+    next[benchDefender] = h.player(16, 'MID');
+    await h.value(SAVE, squad, next, at(h.team(), 9), at(h.team(), 5), [], 3);
+    return swapped(next, 1, benchDefender);
+  }
+
+  it('allows one to five players in each line', async () => {
     const team = h.team();
     const squad = await create(team);
     const threeFiveTwo = swapped(team, 4, 13);
     await h.value(LINEUP, squad, threeFiveTwo, at(team, 9), at(team, 5), 1);
     const twoDefenders = swapped(threeFiveTwo, 3, 14);
+    await h.value(LINEUP, squad, twoDefenders, at(team, 9), at(team, 5), 2);
+    const sixMidfielders = await create6(squad, twoDefenders);
     await h.expectError(
       'INVALID_FORMATION',
       LINEUP,
       squad,
-      twoDefenders,
+      sixMidfielders,
       at(team, 9),
       at(team, 5),
-      2,
+      4,
     );
   });
 
@@ -183,6 +198,277 @@ describe('save_lineup', () => {
       1,
     );
     await h.expectError('CHIP_TOO_LATE', CHIP, squad, 'bench_boost', null, 1);
+  });
+});
+
+describe('flexible squads', () => {
+  it('accepts any outfield mix with two goalkeepers', async () => {
+    const team = h.team();
+    // 1 defender, 6 midfielders and 6 forwards: starts 1-5-4.
+    const mix = [
+      at(team, 0),
+      h.player(2, 'DEF'),
+      ...[3, 4, 5, 6, 7].map((club) => h.player(club, 'MID')),
+      ...[8, 9, 10, 11].map((club) => h.player(club, 'FWD')),
+      h.player(12, 'GK'),
+      h.player(13, 'MID'),
+      h.player(14, 'FWD'),
+      h.player(15, 'FWD'),
+    ];
+    const squad = await h.value(CREATE, 'Attack', mix, at(mix, 7), at(mix, 2));
+    expect(await h.value('select bank from squads where id = $1', squad)).toBe(10);
+    // Benching the only defender leaves a line empty.
+    await h.expectError(
+      'INVALID_FORMATION',
+      LINEUP,
+      squad,
+      swapped(mix, 1, 13),
+      at(mix, 7),
+      at(mix, 2),
+      1,
+    );
+  });
+
+  it('saves a change of position as one transfer and charges it normally', async () => {
+    const team = h.team();
+    const squad = await create(team);
+    await roll(1);
+    const next = [...team];
+    next[14] = h.player(16, 'DEF');
+    const save = (cards: number[], v: number) =>
+      h.value<{ hit_points: number; free_transfers: number; version: number }>(
+        SAVE,
+        squad,
+        next,
+        at(team, 9),
+        at(team, 5),
+        cards,
+        v,
+      );
+    expect(await save([], 2)).toMatchObject({ hit_points: 0, free_transfers: 1, version: 3 });
+    // Saving the same squad again changes nothing.
+    expect(await save([], 3)).toMatchObject({ hit_points: 0, free_transfers: 1 });
+    expect(await h.value('select count(*) from transfers where squad_id = $1', squad)).toBe(1);
+  });
+
+  it('rejects a third goalkeeper, a fourth club-mate, a locked player and no money', async () => {
+    const team = h.team();
+    const squad = await create(team);
+    const attempt = async (code: string, slot: number, incoming: number) => {
+      const next = [...team];
+      next[slot] = incoming;
+      await h.expectError(code, SAVE, squad, next, at(team, 9), at(team, 5), [], 1);
+    };
+    await attempt('SQUAD_COMPOSITION', 14, h.player(16, 'GK'));
+    await attempt('SQUAD_SIZE', 14, at(team, 13));
+    const clubMates = [...team];
+    [12, 13, 14].forEach((slot, i) => (clubMates[slot] = h.player(1, 'MID', i)));
+    await h.expectError('CLUB_LIMIT', SAVE, squad, clubMates, at(team, 9), at(team, 5), [], 1);
+    await h.rows('update squads set bank = 1.9 where id = $1', squad);
+    await h.rows('update players set current_price = 8 where id = $1', h.player(18, 'MID'));
+    await attempt('OVER_BUDGET', 14, h.player(18, 'MID'));
+    await kickOff(1);
+    await attempt('PLAYER_LOCKED', 14, h.player(17, 'MID'));
+  });
+});
+
+describe('coins and packs', () => {
+  let squad: number;
+  let team: number[];
+  const coins = () => h.value('select coins from squads where id = $1', squad);
+  const setCoins = (amount: number) =>
+    h.rows('update squads set coins = $1 where id = $2', amount, squad);
+  /** Forces every card to one rarity. */
+  const onlyRarity = (rarity: string) =>
+    h.rows(
+      `update app_config set value = jsonb_set(value, '{chances}',
+         '{"common":0,"rare":0,"epic":0,"legendary":0}'::jsonb || jsonb_build_object($1::text, 1))
+       where key = 'packs'`,
+      rarity,
+    );
+  const open = async (pack = 1) =>
+    h.value<{
+      coins: number;
+      was_guaranteed: boolean;
+      cards: { rarity: string; player_id?: number; discount_pct?: number; coins?: number }[];
+    }>(OPEN, squad, pack, await version(squad));
+  const giveCard = async (player: number, discount: number) => {
+    const opening = await h.value(
+      `insert into pack_openings (squad_id, gameweek_id, pack_type_id, cost) values ($1, 1, 1, 100) returning id`,
+      squad,
+    );
+    await h.rows(
+      `insert into player_cards (squad_id, player_id, rarity, discount_pct, pack_opening_id)
+       values ($1, $2, 'epic', $3, $4)`,
+      squad,
+      player,
+      discount,
+      opening,
+    );
+  };
+
+  beforeEach(async () => {
+    for (let id = 1; id <= 4; id++) {
+      await h.rows('insert into pack_types values ($1, $2, $2, $1)', id, `pack${id}`);
+    }
+    await h.rows('insert into pack_type_leagues values (1, 1), (2, 2), (4, 1)');
+    await h.value('select refresh_pack_pools(1)');
+    team = h.team();
+    squad = await create(team);
+  });
+
+  it('gives 100 coins at the start and takes the price of a pack', async () => {
+    expect(await coins()).toBe(100);
+    await onlyRarity('rare');
+    const result = await open();
+    expect(result.coins).toBe(0);
+    expect(result.cards.map((c) => [c.rarity, c.discount_pct])).toEqual(
+      Array.from({ length: 3 }, () => ['rare', 8]),
+    );
+    expect(new Set(result.cards.map((c) => c.player_id)).size).toBe(3);
+    expect(
+      await h.value('select sum(amount) from coin_transactions where squad_id = $1', squad),
+    ).toBe(0);
+    await h.expectError('NOT_ENOUGH_COINS', OPEN, squad, 1, await version(squad));
+  });
+
+  it('never gives a player who is already owned or held', async () => {
+    await setCoins(300);
+    for (let i = 0; i < 3; i++) await open();
+    const clashes = `select count(*) from player_cards c join squad_players s using (squad_id, player_id)`;
+    expect(await h.value(clashes)).toBe(0);
+    expect(await h.value('select count(*) - count(distinct player_id) from player_cards')).toBe(0);
+  });
+
+  it('pays coins back when nobody is left in a rarity', async () => {
+    await h.rows(`delete from pack_pool_players where rarity = 'legendary'`);
+    await onlyRarity('legendary');
+    const result = await open();
+    expect(result.cards).toEqual(
+      Array.from({ length: 3 }, () => ({ rarity: 'legendary', coins: 200 })),
+    );
+    expect(result.coins).toBe(600);
+  });
+
+  it('allows three packs a gameweek, and only the packs of that gameweek', async () => {
+    await setCoins(1000);
+    await h.expectError('PACK_NOT_AVAILABLE', OPEN, squad, 4, 1);
+    for (let i = 0; i < 3; i++) await open();
+    await h.expectError('PACK_LIMIT', OPEN, squad, 1, await version(squad));
+    const packs = (gameweek: number) =>
+      h.rows<{ id: number }>('select gameweek_pack_type_ids($1) id', gameweek);
+    expect((await packs(1)).map((p) => p.id)).toEqual([1, 2, 3]);
+    expect((await packs(2)).map((p) => p.id)).toEqual([4, 1, 2]);
+  });
+
+  it('guarantees an Epic in the sixth pack without one', async () => {
+    await onlyRarity('common');
+    await setCoins(100);
+    await h.rows('update squads set packs_since_epic = 4 where id = $1', squad);
+    expect((await open()).was_guaranteed).toBe(false);
+    await setCoins(100);
+    const sixth = await open();
+    expect(sixth.was_guaranteed).toBe(true);
+    expect(sixth.cards.map((c) => c.rarity)).toEqual(['epic', 'common', 'common']);
+    expect(await h.value('select packs_since_epic from squads where id = $1', squad)).toBe(0);
+  });
+
+  it('matches the published chances', async () => {
+    await h.rows(`update app_config set value = value || '{"packs_per_gameweek": 1000, "guarantee_after": 1000}'
+      where key = 'packs'`);
+    await setCoins(100000);
+    for (let i = 0; i < 700; i++) {
+      await open();
+      await h.rows('update player_cards set used_at = now() where used_at is null');
+    }
+    const shares = await h.rows<{ rarity: string; share: number }>(
+      `select rarity, (count(*) / 2100.0)::float share from player_cards group by rarity`,
+    );
+    const share = (rarity: string) => shares.find((s) => s.rarity === rarity)?.share ?? 0;
+    // More than five standard deviations wide, so a fair draw does not fail by chance.
+    for (const [rarity, chance] of [
+      ['common', 0.6],
+      ['rare', 0.27],
+      ['epic', 0.1],
+      ['legendary', 0.03],
+    ] as const) {
+      expect(Math.abs(share(rarity) - chance)).toBeLessThan(
+        5.5 * Math.sqrt((chance * (1 - chance)) / 2100),
+      );
+    }
+  });
+
+  it('signs a card player at a discount without creating a resale profit', async () => {
+    const star = h.player(16, 'FWD');
+    await h.rows('update players set current_price = 10 where id = $1', star);
+    const next = [...team];
+    next[9] = star;
+    await h.expectError('CARD_NOT_OWNED', SAVE, squad, next, star, at(team, 5), [star], 1);
+    await giveCard(star, 11);
+    await h.value(SAVE, squad, next, star, at(team, 5), [star], 1);
+    // 10.0 bank + 6.0 sale - 8.9 card price.
+    expect(await h.value('select bank from squads where id = $1', squad)).toBe(7.1);
+    await h.value(SAVE, squad, team, at(team, 9), at(team, 5), [], 2);
+    expect(await h.value('select bank from squads where id = $1', squad)).toBe(10);
+    await h.expectError('CARD_NOT_OWNED', SAVE, squad, next, star, at(team, 5), [star], 3);
+  });
+
+  it('allows three card players in a squad', async () => {
+    const next = [...team];
+    const stars = [16, 17, 18, 19].map((club) => h.player(club, 'MID', 1));
+    for (const star of stars) await giveCard(star, 5);
+    stars.forEach((star, i) => (next[i === 0 ? 14 : i + 5] = star));
+    const [captain, vice] = [at(team, 9), at(team, 5)];
+    await h.expectError('CARD_LIMIT', SAVE, squad, next, captain, vice, stars, 1);
+    await h.value(SAVE, squad, next, captain, vice, stars.slice(1), 1);
+    expect(
+      await h.value('select count(*) from squad_players where card_market_price is not null'),
+    ).toBe(3);
+  });
+
+  it('pays gameweek coins once, by rank, and only when the gameweek is final', async () => {
+    const squads = [squad];
+    for (let i = 1; i <= 2; i++) {
+      await h.actAs(await h.createUser());
+      squads.push(await create(h.team(i)));
+    }
+    await h.rows('update squad_gameweeks set scored_at = now(), points = 10 * squad_id');
+    await h.rows(`insert into fantasy_leagues (season_id, kind, name, owner_user_id, invite_code, start_gameweek)
+      values (1, 'private_h2h', 'Mates', '${userId}', 'ABCD1234', 1)`);
+    await h.rows(
+      `insert into h2h_matches (fantasy_league_id, gameweek_id, home_squad_id, away_squad_id, home_points, away_points, resolved_at)
+       values (1, 1, $1, $2, 10, 20, now())`,
+      at(squads, 0),
+      at(squads, 1),
+    );
+    await h.expectError('GAMEWEEK_STATE', 'select award_gameweek_coins(1)');
+    await h.rows(`update gameweeks set status = 'final' where id = 1`);
+    expect(await h.value('select award_gameweek_coins(1)')).toBe(3);
+    expect(await h.value('select award_gameweek_coins(1)')).toBe(0);
+    // Welcome 100, then 50 + 100 x share beaten, and 20 for the head-to-head win.
+    expect(
+      (await h.rows<{ coins: number }>('select coins from squads order by id')).map((r) => r.coins),
+    ).toEqual([150, 220, 250]);
+  });
+
+  it('keeps the ledger equal to the balance and blocks direct changes', async () => {
+    await open();
+    expect(
+      await h.value(
+        `select s.coins - (select sum(amount) from coin_transactions where squad_id = s.id) from squads s where id = $1`,
+        squad,
+      ),
+    ).toBe(0);
+    await h.actAs(await h.createUser());
+    await h.rows('set local role authenticated');
+    expect(await h.value('select count(*) from player_cards')).toBe(0);
+    expect(await h.value('select count(*) from coin_transactions')).toBe(0);
+    expect(await h.value('select count(*) from pack_pool_players')).toBeGreaterThan(0);
+    await h.expectError('permission denied', 'update squads set coins = 9999');
+    await h.expectError('permission denied', 'delete from pack_openings');
+    await h.expectError('permission denied', 'select award_gameweek_coins(1)');
+    await h.expectError('SQUAD_NOT_FOUND', OPEN, squad, 1, 2);
+    await h.rows('reset role');
   });
 });
 

@@ -1,7 +1,8 @@
 import 'package:app/domain/models/enums.dart';
 import 'package:app/domain/models/squad.dart';
 
-/// Each value carries the error code that `make_transfers` raises for it.
+/// Each value carries the error code that `make_transfers` or `save_squad`
+/// raises for it.
 enum TransferProblem {
   invalid('INVALID_TRANSFER'),
   notOwned('PLAYER_NOT_OWNED'),
@@ -10,12 +11,24 @@ enum TransferProblem {
   locked('PLAYER_LOCKED'),
   spotlight('SPOTLIGHT_PLAYER'),
   overBudget('OVER_BUDGET'),
-  clubLimit('CLUB_LIMIT');
+  clubLimit('CLUB_LIMIT'),
+
+  // Raised by `save_squad` only.
+  unavailable('PLAYER_UNAVAILABLE'),
+  composition('SQUAD_COMPOSITION'),
+  cardLimit('CARD_LIMIT');
 
   const TransferProblem(this.serverCode);
 
   final String serverCode;
 }
+
+const maxPlayersPerClub = 3;
+const maxCardPlayers = 3;
+
+/// The price of a player signed with a card, rounded to 0.1M like `card_price`.
+int cardPriceTenths(int priceTenths, int discountPct) =>
+    (priceTenths * (100 - discountPct) + 50) ~/ 100;
 
 enum TransferKind { entry, wildcard, relief, free, hit }
 
@@ -27,6 +40,7 @@ class IncomingPlayer {
     required this.clubId,
     required this.priceTenths,
     this.isSelectable = true,
+    this.cardDiscountPct,
     this.locksAt,
   });
 
@@ -35,7 +49,14 @@ class IncomingPlayer {
   final int clubId;
   final int priceTenths;
   final bool isSelectable;
+
+  /// Set when the user signs him with a card.
+  final int? cardDiscountPct;
   final DateTime? locksAt;
+
+  int get costTenths => cardDiscountPct == null
+      ? priceTenths
+      : cardPriceTenths(priceTenths, cardDiscountPct!);
 
   bool isLockedAt(DateTime now) => locksAt != null && !now.isBefore(locksAt!);
 }
@@ -62,16 +83,23 @@ class TransferPreview {
 }
 
 /// Calculates the cost of transfers the same way as `make_transfers` in
-/// docs/04. The server result always wins.
+/// docs/04, or as `save_squad` when [isSquadEdit] is true. A squad edit may
+/// change the mix of positions, as long as two goalkeepers remain. The server
+/// result always wins.
 TransferPreview previewTransfers(
   Squad squad,
   List<TransferPair> pairs,
-  DateTime now,
-) {
+  DateTime now, {
+  bool isSquadEdit = false,
+}) {
   final problems = <TransferProblem>{};
   final kinds = <TransferKind>[];
   final owned = {for (final p in squad.players) p.playerId: p};
   final clubs = {for (final p in squad.players) p.playerId: p.clubId};
+  var goalkeepers = squad.players
+      .where((p) => p.position == Position.gk)
+      .length;
+  var cardPlayers = squad.players.where((p) => p.isCardPlayer).length;
   var bank = squad.bankTenths;
   var free = squad.freeTransfers;
   var relief = squad.reliefTransfers;
@@ -92,7 +120,13 @@ TransferPreview previewTransfers(
     if (owned.containsKey(incoming.playerId)) {
       problems.add(TransferProblem.alreadyOwned);
     }
-    if (out.position != incoming.position || !incoming.isSelectable) {
+    if (isSquadEdit) {
+      if (!incoming.isSelectable) problems.add(TransferProblem.unavailable);
+      if (out.position == Position.gk) goalkeepers--;
+      if (incoming.position == Position.gk) goalkeepers++;
+      if (out.isCardPlayer) cardPlayers--;
+      if (incoming.cardDiscountPct != null) cardPlayers++;
+    } else if (out.position != incoming.position || !incoming.isSelectable) {
       problems.add(TransferProblem.positionMismatch);
     }
     if (out.isLockedAt(now) || incoming.isLockedAt(now)) {
@@ -102,7 +136,7 @@ TransferPreview previewTransfers(
       problems.add(TransferProblem.spotlight);
     }
 
-    bank += out.sellPriceTenths - incoming.priceTenths;
+    bank += out.sellPriceTenths - incoming.costTenths;
     clubs
       ..remove(outId)
       ..[incoming.playerId] = incoming.clubId;
@@ -127,9 +161,11 @@ TransferPreview previewTransfers(
   for (final club in clubs.values) {
     perClub[club] = (perClub[club] ?? 0) + 1;
   }
-  if (perClub.values.any((count) => count > 3)) {
+  if (perClub.values.any((count) => count > maxPlayersPerClub)) {
     problems.add(TransferProblem.clubLimit);
   }
+  if (goalkeepers != 2) problems.add(TransferProblem.composition);
+  if (cardPlayers > maxCardPlayers) problems.add(TransferProblem.cardLimit);
 
   return TransferPreview(
     problems: problems,

@@ -14,7 +14,10 @@ it('seeds the season, leagues, config and demo players', async () => {
     (select count(*)::int from players) players,
     (select to_char(min(opens_at) at time zone 'UTC', 'YYYY-MM-DD HH24:MI Dy') from gameweeks) first_open,
     (select config->>'hit' from scoring_configs where is_active) hit,
-    (select count(*)::int from leagues where not has_xg) without_xg`);
+    (select count(*)::int from leagues where not has_xg) without_xg,
+    (select count(*)::int from pack_types) packs,
+    (select count(distinct league_id)::int from pack_type_leagues) leagues_in_packs,
+    (select count(*)::int from pack_type_leagues) pack_leagues`);
   expect(rows[0]).toEqual({
     leagues: 30,
     gameweeks: 45,
@@ -23,5 +26,8 @@ it('seeds the season, leagues, config and demo players', async () => {
     first_open: '2027-08-09 10:00 Mon',
     hit: '4',
     without_xg: 4,
+    packs: 9,
+    leagues_in_packs: 30,
+    pack_leagues: 30,
   });
 });

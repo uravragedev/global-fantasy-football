@@ -1,0 +1,49 @@
+{
+  "@@locale": "en",
+  "priceInMillions": "{amount}M",
+  "@priceInMillions": { "placeholders": { "amount": { "type": "String" } } },
+  "priceUp": "{price}, up {change}",
+  "@priceUp": { "placeholders": { "price": { "type": "String" }, "change": { "type": "String" } } },
+  "priceDown": "{price}, down {change}",
+  "@priceDown": { "placeholders": { "price": { "type": "String" }, "change": { "type": "String" } } },
+  "moneyLeft": "Money left",
+  "overBudget": "Over budget by {amount}",
+  "@overBudget": { "placeholders": { "amount": { "type": "String" } } },
+  "statusInjured": "Injured",
+  "statusDoubtful": "Doubtful",
+  "statusSuspended": "Suspended",
+  "statusNoMatch": "No match",
+  "statusLeagueBreak": "League break",
+  "statusSeasonOver": "Season over",
+  "notLockedYet": "Not locked yet",
+  "captainShort": "C",
+  "viceCaptainShort": "V",
+  "minutePlayed": "{minute}′",
+  "@minutePlayed": { "placeholders": { "minute": { "type": "int" } } },
+  "pitchCardLabel": "{name}{role, select, captain{, captain} vice{, vice-captain} spotlight{, Spotlight player} other{}}, {value}{state, select, locked{, locked} live{, playing} blank{, no match this gameweek} unavailable{, unavailable} other{}}, {detail}",
+  "@pitchCardLabel": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "role": { "type": "String" },
+      "value": { "type": "String" },
+      "state": { "type": "String" },
+      "detail": { "type": "String" }
+    }
+  },
+  "percentileLabel": "{metric}: {value}, better than {percentile}% of players",
+  "@percentileLabel": {
+    "placeholders": {
+      "metric": { "type": "String" },
+      "value": { "type": "String" },
+      "percentile": { "type": "int" }
+    }
+  },
+  "basedOnMinutes": "Based on {minutes} minutes",
+  "@basedOnMinutes": { "placeholders": { "minutes": { "type": "int", "format": "decimalPattern" } } },
+  "fixtureLabel": "{opponent}, difficulty {difficulty} of 5",
+  "@fixtureLabel": { "placeholders": { "opponent": { "type": "String" }, "difficulty": { "type": "int" } } },
+  "noFixtureShort": "–",
+  "formValue": "Form {form}",
+  "@formValue": { "placeholders": { "form": { "type": "String" } } },
+  "loading": "Loading"
+}

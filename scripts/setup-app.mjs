@@ -1,11 +1,13 @@
 // Prepares app/ on a new machine: platform folders, flavours, packages, generated code, checks.
-// Safe to run again. Usage: node scripts/setup-app.mjs [--ci]
+// Safe to run again. Usage: node scripts/setup-app.mjs [--ci | --prepare]
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { addFlavours, addLabelPlaceholder } from './android-flavours.mjs';
 
 const isCi = process.argv.includes('--ci');
+// --prepare stops before the checks. Used by the workflow that redraws golden images.
+const isPrepare = process.argv.includes('--prepare');
 const app = fileURLToPath(new URL('../app/', import.meta.url));
 
 function run(command, args) {
@@ -55,8 +57,10 @@ for (const name of ['staging', 'production']) {
 run('flutter', ['pub', 'get']);
 run('dart', ['run', 'build_runner', 'build', '--delete-conflicting-outputs']);
 if (!isCi) run('dart', ['format', 'lib', 'test']);
-run('flutter', ['analyze', '--no-fatal-infos']);
-run('flutter', ['test']);
+if (isPrepare) process.exit(0);
+run('flutter', ['analyze', '--fatal-infos']);
+// Image tests only match on the Linux machine that made them.
+run('flutter', isCi ? ['test'] : ['test', '--exclude-tags', 'golden']);
 console.log('\nReady. Commit app/android, app/ios and app/pubspec.lock, then start the app with:');
 console.log(
   'cd app && flutter run --flavor staging -t lib/main_staging.dart --dart-define-from-file=env/staging.json',

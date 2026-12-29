@@ -1,0 +1,27 @@
+# Runs only when a commit message on a branch contains [update goldens].
+# Creates missing platform folders and the lockfile, formats Dart, redraws the
+# golden images on the same system that checks them, and commits the result.
+name: Update goldens
+on:
+  push:
+    branches-ignore: [main]
+permissions:
+  contents: write
+jobs:
+  update:
+    if: contains(github.event.head_commit.message, '[update goldens]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.4, cache: true }
+      - run: node scripts/setup-app.mjs --prepare
+      - run: flutter test --update-goldens --tags golden
+        working-directory: app
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app
+          git diff --cached --quiet || git commit -m "Update goldens, formatting and platform files"
+          git push

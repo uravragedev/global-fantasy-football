@@ -20,7 +20,7 @@ npm test
 npm run test:db
 ```
 
-4. Commit `app/android`, `app/ios` and `app/pubspec.lock`.
+The platform folders and lockfile are already in the repository, so `app:setup` only fills in what your computer needs.
 
 ## Everyday commands
 
@@ -32,6 +32,10 @@ npm run test:db
 | `psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f supabase/dev_open_gameweek.sql` | Opens gameweek 1 now, for local play |
 | `npm run coverage:report` | Checks the data provider (needs `worker/.env`) |
 | `npm run format && npm run lint && npm run typecheck` | Checks TypeScript |
+
+## Screenshot tests
+
+`app/test/design_system/goldens` holds images that CI compares on every pull request. When a visual change is intended, put `[update goldens]` in a commit message on a branch. GitHub redraws the images and commits them. Pull, look at them, and push again.
 
 ## Not done yet
 

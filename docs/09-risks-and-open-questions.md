@@ -6,7 +6,7 @@ Scale: likelihood and impact from 1 (low) to 5 (high). This is planning input, n
 
 | ID | Risk | L | I | Score | Mitigation | Trigger to act |
 |---|---|---|---|---|---|---|
-| R1 | **Provider does not permit commercial use.** Sportmonks' terms page mentions personal and non-commercial use | 3 | 5 | **15** | Get written permission in week 1. Keep all provider code behind one interface. API-Football is the fallback, but its terms also grant no commercial rights | No written yes by 17 Jan |
+| R1 | **Provider does not permit commercial use.** Sportmonks' terms page mentions personal and non-commercial use | 3 | 5 | **15** | Get written permission in week 1. Keep all provider code behind one interface. Fallback order in D3 3.3: API-Football, then a licensed Transfermarkt feed for squads only. Never scrape | No written yes by 17 Jan |
 | R2 | **Claims over player names, club names or fixtures** by leagues, unions or players | 2 | 5 | 10 | Text names and factual statistics only. No photos, badges, kits, logos or suggestion of endorsement. Lawyer review of the UK, EU, US and Brazil before launch | Any legal letter |
 | R3 | **Solo developer overload or illness** | 4 | 4 | **16** | Gates and cut list in D7, buffers, runbook, weekly close resumes automatically. Name one person who can press "retry" | Two sprints late |
 | R4 | Data quality varies in small leagues | 4 | 4 | **16** | Coverage gate, per-league disabled metrics, reserve leagues, 24 h correction window | A league under 95% complete for 2 weeks |
@@ -17,7 +17,8 @@ Scale: likelihood and impact from 1 (low) to 5 (high). This is planning input, n
 | R9 | Hosting cost spike | 2 | 3 | 6 | CDN for shared data, analytics sampling, spend cap, weekly cost check | Forecast 25% above D3 3.8 |
 | R10 | **Empty leagues at launch** | 4 | 4 | **16** | Global leagues start with every user inside; odd squads play the average; invites come before launch; country boards open at 100 squads | < 30% of users in a private league by GW3 |
 | R11 | Store rejection for gambling or metadata | 3 | 4 | 12 | No odds, predictions or betting links; clear review notes; submit 8 weeks before GW1 | First rejection |
-| R12 | Loot-box rules or age rating | 1 | 4 | 4 | No random purchases at all. Direct sales only | Any proposal to add packs |
+| R12 | Loot-box rules or age rating | 2 | 4 | 8 | Packs open only with coins earned by playing. Coins, packs and cards are never sold, and cosmetics are sold directly. Chances are shown first. Lawyer checks earned packs in Brazil, Belgium and the Netherlands, and how each store form counts them, before launch | Any proposal to sell coins, or a store question about packs |
+| R21 | Coins widen the gap between strong and new managers | 3 | 3 | 9 | Everyone earns at least 50 a gameweek; 3-pack and 3-card limits; small discounts; `coin_rate` can change without a release | Top 10% of earners gain over 2% more points than the median |
 | R13 | Users do not care about unknown leagues | 3 | 5 | **15** | Test before building: 20 interviews with the prototype in `research/`, judged against the random baseline in `research/interview-guide.md`. Auto-fill, Spotlight, Discover. Track discovery rate | Discovery rate < 25% in beta |
 | R14 | League breaks confuse casual users | 4 | 3 | 12 | Badges, 4-week notice, relief transfers, ticker | Break questions above 20% of support |
 | R15 | Wrong points after a provider correction | 3 | 3 | 9 | Versioned stats, idempotent rescoring, fixed finalisation time, audit log | Any manual rescore |
@@ -56,13 +57,15 @@ Provider image links do not include a licence to use the images. Do not use them
 | Q7 | Do final multiplier values survive the replay with real data? | Developer | 14 Mar | Boost 1.00 for all tiers; the simulation shows this is fair |
 | Q8 | Do Egypt and other late-finishing leagues end before 3 July 2028? | Developer | July 2027 | The long stop applies |
 | Q9 | Are global rewards subject to prize-promotion rules? | Lawyer | May | Cosmetics have no cash value and cannot be transferred; publish short rules |
+| Q11 | Are free, earned random packs acceptable in every launch country? | Lawyer | May | Switch packs off in that country |
 | Q10 | Who answers support during the first four gameweeks? | You | July | Developer, 1 hour a day, with canned replies |
 
 ## 9.4 Requirement check
 
 | Requirement | Where |
 |---|---|
-| 15 players, 2/5/5/3 | D2 2.1; enforced in `create_squad`, `make_transfers` |
+| 15 players, 2 GK and a free outfield mix, edited in one mode | D2 2.1; enforced in `create_squad`, `save_squad` |
+| Coins for relative performance; rotating regional packs | D2 2.12; D4 migration 0011; D5 screen 13 |
 | 100M budget, max 3 per club | D2 2.1; same functions |
 | Dynamic prices from form, ownership and advanced stats | D2 2.10; `player_prices.components` |
 | 30 leagues, about 15,000 players | D2 2.5: 536 clubs × about 27 = 14,500 |
@@ -74,7 +77,7 @@ Provider image links do not include a licence to use the images. Do not use them
 | Ratings, goals and assists per player | `player_fixture_stats`; D5 screen 5 |
 | Pitch-view lineup with drag and drop | D5 screen 3; P13 |
 | Football Manager-style analytics | D2 2.9; D5 screen 5 |
-| Dark, modern, uncluttered UI | D5 5.1–5.2 |
+| Modern, uncluttered UI in white and blue with a green pitch | D5 5.1–5.2 |
 | Flutter, solo developer and designer, 6 months | D6, D7 |
 
 **Requirements met with a change**

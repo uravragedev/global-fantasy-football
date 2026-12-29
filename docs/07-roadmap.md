@@ -30,7 +30,7 @@
 | **8** | 12–25 Apr | Market, transfers, chips; closed alpha starts 19 Apr | Leagues, leaderboards | S7 | P17–P18 |
 | **9** | 26 Apr–9 May | Live polling, live view, breakdown; private H2H leagues | Shop, inventory, 20 cosmetics | S8 | P19–P20 |
 | **10** | 10–23 May | Player profile, compare, discovery, watchlist; global leagues, leaderboards. **Open beta** | 20 more cosmetics, store art | S9 | P21–P23 |
-| **11** | 24 May–6 Jun | Cosmetics, RevenueCat, push, settings, export and delete | Store screenshots, website | S10 | P24–P26 |
+| **11** | 24 May–6 Jun | Cosmetics, RevenueCat, coins and packs, push, settings, export and delete | Store screenshots, website, pack and card art | S10 | P24–P26, P29 |
 | **12** | 7–20 Jun | **Buffer.** Accessibility, performance, security pass; submit by 13 Jun | Accessibility review, fixes | S11 | P27–P28 |
 | **13** | 21 Jun–4 Jul | Review responses, **release**, monitoring, runbook | Launch assets | S12 | – |
 
@@ -68,9 +68,10 @@ Cut from the top when a gate slips. Do not cut quality of the engine, locks or a
 | 5 | Country leaderboard | 1 day | Low |
 | 6 | Spotlight chip | 2 days | Loses a discovery hook |
 | 7 | Shop purchases (keep earned cosmetics) | 6 days | Delays revenue, not learning |
-| 8 | Reduce to 20 leagues | Little code, much checking | Last resort; weakens the idea |
+| 8 | Coins and packs | 5 days | Loses a weekly reward; no money lost |
+| 9 | Reduce to 20 leagues | Little code, much checking | Last resort; weakens the idea |
 
-**Already cut from MVP:** paid season pass, gems, free-text chat, heat maps, progressive carries, cups and continental matches, draft mode, knockout leagues, light theme, tablet layouts, web app, player photos and club badges, user images, scout subscription, women's leagues.
+**Already cut from MVP:** paid season pass, gems, free-text chat, heat maps, progressive carries, cups and continental matches, draft mode, knockout leagues, dark theme, tablet layouts, web app, player photos and club badges, user images, scout subscription, women's leagues.
 
 ## 7.6 Capacity check
 
@@ -79,17 +80,18 @@ Cut from the top when a gate slips. Do not cut quality of the engine, locks or a
 | Foundation, CI, auth, design system | 19 |
 | Ingestion and jobs | 18 |
 | Engine: scoring, analytics, pricing, replay | 17 |
-| Squad, lineup, market, transfers, chips | 22 |
+| Squad, Edit squad, lineup, market, transfers, chips | 24 |
 | Live, leagues, leaderboards | 16 |
 | Profile, analytics, discovery | 9 |
 | Shop, push, settings, privacy | 11 |
+| Coins and packs | 5 |
 | Hardening and release | 8 |
-| **Planned** | **120** |
+| **Planned** | **127** |
 | Available: 13 sprints × 10 days | 130 |
-| Unallocated | **10 (8%)** |
+| Unallocated | **3 (2%)** |
 
-- The 10 free days sit in sprints 7 and 12. The cut list (7.5) can release about 24 more, and pre-season adds five weeks before the date that really matters, GW1.
-- This is **tight but realistic only with full-time work**. At 20 hours a week, plan 11–12 months or launch with cuts 1–7 and 20 leagues.
+- Edit squad and packs used 7 of the 10 spare days. The 3 left sit in sprints 7 and 12. The cut list (7.5) can release about 29 more, and pre-season adds five weeks before the date that really matters, GW1.
+- This is **tight but realistic only with full-time work**. At 20 hours a week, plan 11–12 months or launch with cuts 1–8 and 20 leagues.
 - AI tools speed up screens and boilerplate most. They help least with data quirks, store review and balance, so the time is weighted toward those.
 
 ## 7.7 After launch

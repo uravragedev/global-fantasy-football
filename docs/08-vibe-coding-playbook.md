@@ -105,7 +105,7 @@ and applySwap().
 ACCEPTANCE:
 - lib/domain imports nothing from Flutter.
 - Sell price: bought 6.0, now 7.3 -> 6.6. Bought 6.0, now 5.5 -> 5.5.
-- All 8 formations are accepted; 2-5-3, 5-1-4 and 3-6-1 are rejected.
+- Every split of 10 with 1 to 5 in each line is accepted; 3-6-1 and 5-5-0 are rejected.
 TEST: Table-driven tests for every SwapProblem and every transfer error code, including relief transfers.
 ```
 
@@ -126,7 +126,7 @@ TEST: Run the script. Show me the table and any endpoint that returned an error.
 **P05: Design system**
 ```text
 CONTEXT: docs/05 5.2.
-TASK: Build lib/design_system: tokens, dark ThemeData, bundled Barlow fonts, and the components AppButton,
+TASK: Build lib/design_system: tokens, light ThemeData (white, blue and green), bundled Barlow fonts, and the components AppButton,
 PlayerPitchCard (all 10 states), PlayerRow, PriceTag, StatusBadge, FixtureTicker, PercentileBar, BudgetBar,
 EmptyState, SkeletonBlock. Add a gallery screen available in staging only.
 ACCEPTANCE:
@@ -220,7 +220,7 @@ TEST: A hand-checked set of 10 players with ties, zero minutes and missing xG.
 
 **P12: Pricing engine and season replay**
 ```text
-CONTEXT: docs/02 2.10 and 2.12, docs/03 3.6 step 4.
+CONTEXT: docs/02 2.10 and 2.13, docs/03 3.6 step 4.
 TASK: Pure functions initialPrices() and weeklyPrices() in packages/engine. A job with a --dry-run flag that prints a
 report. A replay script that runs 10 past gameweeks through ingest, scoring and pricing, and checks all invariants.
 ACCEPTANCE:
@@ -236,12 +236,13 @@ most expensive players.
 
 **P13: Squad repository and lineup screen with drag and drop**
 ```text
-CONTEXT: docs/05 screen 3, docs/06 6.5-6.6, save_lineup in docs/04.
+CONTEXT: docs/05 screen 3, docs/06 6.5-6.6, save_lineup and save_squad in docs/04.
 TASK: SquadRepository and SquadController with optimistic saves, then the pitch lineup in Lineup mode: long-press drag,
-tap-tap swapping, bench order, captain sheet, list view.
+tap-tap swapping, bench order, captain sheet, list view, and Edit squad mode with five places per line and one save.
 ACCEPTANCE:
 - Legal targets stay bright during a drag. An illegal drop returns and gives the reason.
 - Two edits within one save do not cause STALE_VERSION.
+- Edit squad shows what is missing, the cost and the bank before saving. Cancel changes nothing.
 - Dragging the captain to the bench moves the armband to the entering player.
 - Everything can be done without dragging, and with a screen reader.
 TEST: Controller tests for debounce, edit during save, stale version and network failure. Widget tests for drag, tap
@@ -276,12 +277,12 @@ TEST: Run auto-fill 1,000 times with random starting picks and check every resul
 **P16: Weekly close and finalisation**
 ```text
 CONTEXT: docs/03 3.6, worker functions in docs/04 0008.
-TASK: close_gameweek with resumable steps, finalise_gameweek (score all squads with subs, resolve_h2h, themed leagues,
-leaderboards), refresh_standings, and league activity changes with relief transfers.
+TASK: close_gameweek with resumable steps including refresh_pack_pools, finalise_gameweek (score all squads with subs, resolve_h2h, themed leagues,
+leaderboards, award_gameweek_coins), refresh_standings, and league activity changes with relief transfers.
 ACCEPTANCE:
 - Killing the process after any step and restarting gives the same final state as one clean run.
 - If the price check fails, old prices stay and the gameweek still opens.
-- Free transfers are added exactly once.
+- Free transfers and coins are added exactly once.
 - Squads are scored in batches of 500 with progress logged.
 TEST: An integration test that stops after each step in turn. A test with one match still live at 10:00.
 ```
@@ -374,6 +375,19 @@ ACCEPTANCE:
 - The leaderboard opens at the user's row in under 500 ms with 100,000 generated squads.
 - Banned users do not appear.
 TEST: Reward boundaries with 1, 3, 100 and 1,000 members. Query plans show index use.
+```
+
+**P29: Coins and packs** (run after P23)
+```text
+CONTEXT: docs/02 2.12, open_pack and save_squad in docs/04, docs/05 screen 13.
+TASK: Packs tab in Market, coin balance, chances sheet, card reveal, card list, signing with a card, and the coins
+line in the gameweek summary.
+ACCEPTANCE:
+- There is no purchase code or price in real money anywhere in this feature.
+- Chances and all players in a pack are visible before opening, and come from the server.
+- A lost connection while opening never loses a pack: the result is read back from pack_openings.
+- With Reduce Motion on, nothing turns or flashes.
+TEST: Widget tests for every state in screen 13. Compare 200 random card transfers between Dart and save_squad.
 ```
 
 ### Business and release

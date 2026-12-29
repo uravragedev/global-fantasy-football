@@ -77,3 +77,17 @@ select -(c.id * 100 + s), c.id, 'Player ' || c.id || '-' || s, 'player ' || c.id
 from clubs c
 cross join generate_series(1, 15) s
 cross join lateral (select 4.0 + ((c.id * 7 + s * 3) % 50) / 10.0 as price) p;
+
+-- Nine regional packs that cover all 30 leagues.
+insert into pack_types (id, code, name, sort_order) values
+  (1, 'south_america', 'South America', 1), (2, 'nordic', 'Nordic', 2),
+  (3, 'africa_gulf', 'Africa and Gulf', 3), (4, 'asia_pacific', 'Asia Pacific', 4),
+  (5, 'north_america', 'North America', 5), (6, 'europe_big_five', 'Europe big five', 6),
+  (7, 'central_europe', 'Central Europe', 7), (8, 'atlantic_europe', 'Atlantic Europe', 8),
+  (9, 'aegean', 'Aegean', 9);
+insert into pack_type_leagues (pack_type_id, league_id)
+select x.pack, l.id from (values
+  (1, '{BRA1,ARG1,COL1}'::text[]), (2, '{SWE1,NOR1,DEN1}'), (3, '{EGY1,RSA1,KSA1}'),
+  (4, '{JPN1,KOR1,AUS1}'), (5, '{USA1,MEX1}'), (6, '{ENG1,ESP1,ITA1,GER1,FRA1}'),
+  (7, '{GER2,POL1,AUT1,SUI1}'), (8, '{POR1,NED1,BEL1,SCO1,ENG2}'), (9, '{TUR1,GRE1}')
+) x(pack, codes) join leagues l on l.code = any(x.codes);

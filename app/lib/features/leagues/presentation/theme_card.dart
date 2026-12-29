@@ -72,10 +72,8 @@ class ThemeCard extends ConsumerWidget {
               label: action.isBusy ? l10n.loading : l10n.joinTheme,
               onPressed: action.isBusy
                   ? null
-                  : () => ref
-                        .read(actions.notifier)
-                        .joinTheme(theme.id)
-                        .ignore(),
+                  : () =>
+                        ref.read(actions.notifier).joinTheme(theme.id).ignore(),
             ),
         ],
       ),

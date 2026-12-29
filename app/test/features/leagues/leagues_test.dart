@@ -27,7 +27,10 @@ void main() {
       // The heading has the same text, so tap the button itself.
       await tester.tap(find.text('Create a league').last);
       await tester.pumpAndSettle();
-      expect(find.text('A league name has 3 to 40 characters.'), findsOneWidget);
+      expect(
+        find.text('A league name has 3 to 40 characters.'),
+        findsOneWidget,
+      );
       expect(app.leagues.calls, isNot(contains(startsWith('create'))));
       await app.enter('League name', ' Mates ');
       await tester.tap(find.text('Create a league').last);
@@ -44,7 +47,10 @@ void main() {
       await app.tap('Join');
       expect(find.textContaining('could not find that league'), findsOneWidget);
       await app.tap('Join');
-      expect(app.leagues.calls.where((c) => c == 'join legends1'), hasLength(2));
+      expect(
+        app.leagues.calls.where((c) => c == 'join legends1'),
+        hasLength(2),
+      );
       expect(app.location, '/leagues/1');
     });
 

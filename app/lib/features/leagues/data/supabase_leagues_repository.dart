@@ -23,7 +23,9 @@ class SupabaseLeaguesRepository implements LeaguesRepository {
       () => _client
           .from('fantasy_leagues')
           // One join finds the user's leagues, the other counts all members.
-          .select('$_leagueColumns, mine:fantasy_league_members!inner(squad_id)')
+          .select(
+            '$_leagueColumns, mine:fantasy_league_members!inner(squad_id)',
+          )
           .eq('kind', 'private_h2h')
           .eq('season_id', squad.seasonId)
           .eq('mine.squad_id', squad.id)
@@ -124,7 +126,8 @@ class SupabaseLeaguesRepository implements LeaguesRepository {
 
   @override
   Future<int> join(String inviteCode) => guardRequest(
-    () => _client.rpc<int>('join_league', params: {'p_invite_code': inviteCode}),
+    () =>
+        _client.rpc<int>('join_league', params: {'p_invite_code': inviteCode}),
   );
 
   @override

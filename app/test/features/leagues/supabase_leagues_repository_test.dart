@@ -51,7 +51,10 @@ void main() {
       memberCount: 4,
       maxMembers: 12,
     ));
-    expect(server.request('fantasy_leagues').query, containsPair('mine.squad_id', 'eq.7'));
+    expect(
+      server.request('fantasy_leagues').query,
+      containsPair('mine.squad_id', 'eq.7'),
+    );
     server.answer('squads', <Object>[]);
     await expectLater(leagues.fetchMine(), failsWith('SQUAD_NOT_FOUND'));
   });
@@ -262,7 +265,10 @@ void main() {
       SquadChange.captain,
       SquadChange.lineup,
     });
-    expect((await repository.invite(7)).expiresAt, DateTime.utc(2027, 8, 21, 12));
+    expect(
+      (await repository.invite(7)).expiresAt,
+      DateTime.utc(2027, 8, 21, 12),
+    );
     await expectLater(repository.accept('x'), failsWith('INVITE_INVALID'));
   });
 }

@@ -41,10 +41,7 @@ class FakeCoManagers implements CoManagerRepository {
   @override
   Future<CoManagerInvite> invite(int squadId) async {
     _call('invite $squadId');
-    return (
-      code: 'A1B2C3D4E5F6',
-      expiresAt: now.add(const Duration(days: 7)),
-    );
+    return (code: 'A1B2C3D4E5F6', expiresAt: now.add(const Duration(days: 7)));
   }
 
   @override

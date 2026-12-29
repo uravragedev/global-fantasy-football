@@ -38,9 +38,12 @@ class LeaguesScreen extends ConsumerWidget {
           ref
             ..invalidate(themeWeekProvider)
             ..invalidate(countryWeekProvider);
-          return ref.refresh(myLeaguesProvider.future).then((_) {}).catchError(
-            (Object _) {}, // the screen shows it
-          );
+          return ref
+              .refresh(myLeaguesProvider.future)
+              .then((_) {})
+              .catchError(
+                (Object _) {}, // the screen shows it
+              );
         },
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),

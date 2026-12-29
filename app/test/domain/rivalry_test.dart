@@ -2,8 +2,12 @@ import 'package:app/domain/rules/rivalry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  RivalryWeek week(int gameweek, double mine, double theirs, {int season = 1}) =>
-      (season: season, gameweek: gameweek, mine: mine, theirs: theirs);
+  RivalryWeek week(
+    int gameweek,
+    double mine,
+    double theirs, {
+    int season = 1,
+  }) => (season: season, gameweek: gameweek, mine: mine, theirs: theirs);
 
   test('counts results across seasons', () {
     final record = RivalryRecord([
@@ -24,10 +28,10 @@ void main() {
       (result: MatchResult.won, length: 2),
     );
     // A draw ends a winning streak.
-    expect(
-      RivalryRecord([week(4, 1, 1), week(3, 9, 1)]).streak,
-      (result: MatchResult.drawn, length: 1),
-    );
+    expect(RivalryRecord([week(4, 1, 1), week(3, 9, 1)]).streak, (
+      result: MatchResult.drawn,
+      length: 1,
+    ));
   });
 
   test('the biggest win is the newest of equal ones', () {

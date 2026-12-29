@@ -98,8 +98,7 @@ class FakeLeagues implements LeaguesRepository {
   Future<List<LeagueSummary>> fetchMine() => _call('fetchMine', mine);
 
   @override
-  Future<LeagueDetail> fetchLeague(int id) =>
-      _call('fetchLeague $id', detail);
+  Future<LeagueDetail> fetchLeague(int id) => _call('fetchLeague $id', detail);
 
   @override
   Future<int> create(String name) => _call('create $name', 5);
@@ -129,8 +128,7 @@ class FakeLeagues implements LeaguesRepository {
   }
 
   @override
-  Future<CountryWeek> fetchCountryWeek() =>
-      _call('fetchCountryWeek', country);
+  Future<CountryWeek> fetchCountryWeek() => _call('fetchCountryWeek', country);
 
   @override
   Future<void> changeCountry(String code) async {

@@ -175,18 +175,29 @@ sequenceDiagram
 
 ## 3.6 Weekly close, step by step
 
-Each step is a `job_runs` row keyed `close_gameweek:{gameweek_id}:{step}`, so a crashed run restarts where it stopped.
+Built in `worker/src/weekly`. `npm run weekly -- --watch` checks every minute what is due; without `--watch` it does that once. After a downtime it catches up, oldest first.
 
-1. Wait until 10:00 UTC. The RPCs reject writes by themselves, because `current_gameweek_id()` is null after `closes_at`.
-2. Fetch late stats for matches that ended in the last 3 hours.
-3. Compute analytics, then eligible ownership, then prices for the next gameweek.
-4. Check price output against the limits in D2 2.10. On failure, keep old prices and alert.
-5. Write `player_prices` and `players.current_price` in one transaction.
-6. Update league `activity`; call `grant_relief_transfers` for newly dormant leagues.
-7. `refresh_pack_pools(to)`, then `roll_gameweek(from, to)`.
-8. Publish catalogue, discovery and manifest. The market is open again.
+Each step is a `job_runs` row: job `close_gameweek` or `finalise_gameweek`, key `{gameweek_id}:{step}`. The work of a step and its `succeeded` row are one transaction, so a step runs exactly once, and a crashed run continues where it stopped.
 
-A match still running at 10:00 keeps scoring for its own gameweek. If the process passes 60 minutes, the manifest shows a maintenance banner and the developer is paged.
+**`close_gameweek`, Monday 10:00 UTC.** The RPCs reject writes by themselves, because `current_gameweek_id()` is null after `closes_at`.
+
+1. `prices`: prices and ownership for the next gameweek. If the prices break a limit of D2 2.10 or cannot be calculated, everyone keeps the old price and an alert is logged. P12 supplies prices; until then they do not move.
+2. `activity`: league `activity`, and relief transfers for leagues that just went quiet. A league without any stored match is left alone.
+3. `packs`: `refresh_pack_pools`.
+4. `roll`: `roll_gameweek`. The market is open again.
+5. `social`: announces the next theme week.
+
+Still to come: late stats (P09), analytics (P11), and publishing the catalogue (P14).
+
+**`finalise_gameweek`, Tuesday 10:00 UTC**
+
+1. `players`, then `squads:{last id}` in batches of 500 with auto-subs, then `h2h`.
+2. `final`: from here on corrections change nothing.
+3. `leagues`, `leaderboards`, `coins`, `social` (awards, theme badges, countries), and `season` after the last gameweek.
+
+A match still running at the close keeps scoring for its own gameweek, and finalising waits for it, at most until Wednesday 10:00. Then the feed is stuck, not the match.
+
+**`refresh_standings`**, daily from 04:00: totals without auto-subs.
 
 ## 3.7 Live updates and push
 

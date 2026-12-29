@@ -104,4 +104,6 @@ Cut from the top when a gate slips. Do not cut quality of the engine, locks or a
 | February 2028 | Knockout cups; 5 more leagues | Costs within plan |
 | Off-season 2028 | Moderated chat, draft mode | Retention targets met |
 
-The five social features (P32–P36) were built early, in December 2026, so they are ready at launch. Country weeks need at least two countries with 20 active squads before the first match appears.
+The five social features (P32–P36) were built early, in December 2026, so they are ready at launch. The first country week is the international break of 20 September 2027, if at least two countries have 20 active squads by then.
+
+**Every season:** enter the new international breaks in `international_breaks` together with the gameweeks.

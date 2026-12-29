@@ -115,28 +115,36 @@ class _MatchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final (home, away) = (match.homeScore, match.awayScore);
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(
-        l10n.matchTitle(
-          l10n.teamName(match.home),
-          l10n.opponentName(match.away),
-        ),
-        style: AppText.body,
-      ),
-      subtitle: Text(
-        l10n.scoresFromGameweek(match.gameweek),
-        style: AppText.label.copyWith(color: AppColors.muted),
-      ),
-      trailing: home == null || away == null
-          ? Text(kickoffText(l10n, match), style: AppText.label)
-          : Text(
-              l10n.scoreLine(
-                formatOneDecimal(l10n, home),
-                formatOneDecimal(l10n, away),
+    // Stacked, so that long names and large text have the full width.
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.matchTitle(
+                l10n.teamName(match.home),
+                l10n.opponentName(match.away),
               ),
+              style: AppText.body,
+            ),
+            Text(
+              home == null || away == null
+                  ? l10n.resultAt(kickoffText(l10n, match))
+                  : l10n.scoreLine(
+                      formatOneDecimal(l10n, home),
+                      formatOneDecimal(l10n, away),
+                    ),
               style: AppText.heading,
             ),
+            Text(
+              l10n.scoresFromGameweek(match.gameweek),
+              style: AppText.label.copyWith(color: AppColors.muted),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

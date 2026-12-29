@@ -618,21 +618,32 @@ Given in every private league when the gameweek is final.
 
 ### Theme weeks
 
-- One gameweek in four **(setting)** has an optional challenge. Users join with one tap before their first player locks.
+- One gameweek in four **(setting)** has an optional challenge. If it falls into an international break, it moves to the first gameweek after. Users join with one tap before their first player locks.
 - The score is a filtered view of the squad they already have, like the themed global leagues. **The best five matching starters count**, without captain doubling. So nobody has to rebuild a squad, and one with six matching players has no edge over one with five.
 - First themes: under-21s on the first day of the gameweek; no top-5 leagues (ENG1, ESP1, ITA1, GER1, FRA1); under 5% owned; one player per continent.
 - Players without a known birth date do not match an age theme.
 - The theme is announced 2 gameweeks ahead, so users can plan transfers.
 - Reward: the top 5% get a dated badge. No coins.
 
-### Country vs country
+### Country week
 
-- A country's score is the **average** gameweek score of its squads, so size gives no advantage.
-- A squad counts if its owner chose a country and changed the squad in the last 4 gameweeks. Banned users are left out.
-- A country needs 20 such squads **(setting)**. The others play together as "Rest of the world".
-- Each gameweek a country meets one of similar rank, without repeating an opponent within 4 gameweeks. That always works from 10 countries on; with fewer, a repeat is sometimes unavoidable. Win 3, draw 1. An odd country plays the average of all countries.
-- The country is fixed when the gameweek opens. A user can change it once a season, from the next gameweek on.
-- Countries appear as name and code, without flags. Reward: the season's winning country gets a badge for everyone who counted in at least 10 gameweeks.
+- Countries play during the real men's international breaks, when most clubs rest. The windows come from [FIFA's calendar](https://en.wikipedia.org/wiki/FIFA_International_Match_Calendar) and are entered once a season:
+
+| Break in 2027/28 | Matches | Decided by gameweeks |
+|---|---|---|
+| 20 September – 5 October 2027 | 4 | 3–6 |
+| 8–16 November 2027 | 2 | 12–13 |
+| 20–28 March 2028 | 2 | 31–32 |
+| 29 May – 6 June 2028 | 2 | 41–42 |
+
+- A country plays as many matches as a real national team does, 10 in this season.
+- Hardly any player scores in a break, so **each match is decided by one gameweek before it**. A country's score is the **average** of its squads, so size gives no advantage.
+- The matches are set on the Tuesday when the last gameweek before the break is final. Results stay secret and appear one by one: the first on Thursday 18:00 UTC, the last on the final day.
+- A squad counts if its owner chose a country and joined or changed the squad in the last 4 gameweeks **(setting)**. Banned users are left out.
+- A country needs 20 such squads **(setting)**. The others play together as "Rest of the world", if they are 20 as well.
+- Each round a country meets one of similar rank, without repeating an opponent within 4 rounds. That always works from 10 countries on; with fewer, a repeat is sometimes unavoidable. Win 3, draw 1. An odd country plays the average of all countries.
+- A user can change country once a season. It counts from the next break on.
+- Countries appear by name, without flags. Reward: the season's winning country gets a badge for everyone who counted in at least 5 matches **(setting)**.
 
 ### Co-managers
 

@@ -75,7 +75,7 @@ export class Harness {
     const id = randomUUID();
     await this.rows('insert into auth.users (id) values ($1)', id);
     await this.rows(
-      `insert into profiles (user_id, username, country_code) values ($1, $2, 'BR')`,
+      `insert into profiles (user_id, username, country_code, is_16_plus) values ($1, $2, 'BR', true)`,
       id,
       `u${id.slice(0, 8)}`,
     );

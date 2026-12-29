@@ -1,23 +1,33 @@
 import 'package:app/app/redirects.dart';
+import 'package:app/core/session/session_controller.dart';
 import 'package:app/l10n/generated/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The five tabs. Each tab keeps its own stack and scroll position.
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({required this.shell, super.key});
 
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final isFirstTab = shell.currentIndex == 0;
-    // Android back returns to the first tab, and leaves the app only there.
+    final status = ref.watch(sessionControllerProvider);
+    // Without a squad there is no Team tab to return to.
+    final homePath = status == SessionStatus.ready
+        ? AppPaths.team
+        : AppPaths.discover;
+    final homeIndex = AppPaths.tabs.indexOf(homePath);
+    final isHome = shell.currentIndex == homeIndex;
+    // Android back returns to the home tab, and leaves the app only there.
     return PopScope(
-      canPop: isFirstTab,
+      canPop: isHome && status == SessionStatus.ready,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) shell.goBranch(0);
+        if (didPop) return;
+        if (!isHome) return shell.goBranch(homeIndex);
+        context.go(status.isSignedIn ? AppPaths.newSquad : AppPaths.welcome);
       },
       child: Scaffold(
         body: shell,

@@ -1,11 +1,13 @@
 import 'package:app/app/redirects.dart';
+import 'package:app/core/session/session_controller.dart';
 import 'package:app/design_system/design_system.dart';
 import 'package:app/l10n/generated/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Stands in for a screen until its own prompt builds it.
-class PlaceholderScreen extends StatelessWidget {
+class PlaceholderScreen extends ConsumerWidget {
   const PlaceholderScreen({
     required this.title,
     this.detail,
@@ -34,7 +36,13 @@ class PlaceholderScreen extends StatelessWidget {
   /// the app from a link.
   final String? backTo;
 
-  static void _open(BuildContext context, String location) {
+  static void _open(
+    BuildContext context,
+    SessionStatus status,
+    String location,
+  ) {
+    final instead = redirectFor(status, Uri.parse(location));
+    if (instead != null) return context.go(instead);
     final isInTab = AppPaths.tabs.any(
       (tab) => location == tab || location.startsWith('$tab/'),
     );
@@ -47,8 +55,9 @@ class PlaceholderScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final status = ref.watch(sessionControllerProvider);
     final canPop = Navigator.of(context).canPop();
     final screen = Scaffold(
       appBar: AppBar(
@@ -58,14 +67,20 @@ class PlaceholderScreen extends StatelessWidget {
             : BackButton(onPressed: () => Navigator.maybePop(context)),
         title: Text(title),
         actions: [
-          if (isTabRoot) ...[
+          if (isTabRoot && !status.isSignedIn)
+            AppButton(
+              label: l10n.signIn,
+              kind: AppButtonKind.text,
+              onPressed: () => context.go(AppPaths.signIn),
+            ),
+          if (isTabRoot && status.isSignedIn) ...[
             IconButton(
-              onPressed: () => _open(context, '/shop'),
+              onPressed: () => _open(context, status, '/shop'),
               icon: const Icon(Icons.shopping_bag_outlined),
               tooltip: l10n.screenShop,
             ),
             IconButton(
-              onPressed: () => _open(context, '/settings'),
+              onPressed: () => _open(context, status, AppPaths.settings),
               icon: const Icon(Icons.settings_outlined),
               tooltip: l10n.screenSettings,
             ),
@@ -88,7 +103,7 @@ class PlaceholderScreen extends StatelessWidget {
               child: AppButton(
                 label: label,
                 kind: AppButtonKind.secondary,
-                onPressed: () => _open(context, location),
+                onPressed: () => _open(context, status, location),
               ),
             ),
         ],

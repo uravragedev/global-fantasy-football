@@ -1,6 +1,6 @@
 # 4. Database Schema and API Specification
 
-Target: Supabase (Postgres 15+). Every SQL block below runs in order as migrations `0001`–`0011`. They were executed and behaviour-tested on PostgreSQL 16 with a stub `auth` schema; re-run them with `supabase db reset` on your own project before relying on them.
+Target: Supabase (Postgres 15+). Every SQL block below runs in order as migrations `0001`–`0012`. They were executed and behaviour-tested on PostgreSQL 16 with a stub `auth` schema; re-run them with `supabase db reset` on your own project before relying on them.
 
 ## 4.1 Conventions
 
@@ -1678,6 +1678,34 @@ grant execute on function save_squad, open_pack, gameweek_pack_type_ids, refresh
   award_gameweek_coins, squad_sell_price, card_price to service_role;
 ```
 
+### Migration 0012: sign-up rules
+
+```sql
+-- The app asks for the 16+ confirmation. The database now insists on it.
+alter table profiles add constraint profiles_must_be_16_plus check (is_16_plus);
+
+-- Up to three free usernames close to the one that was taken.
+create or replace function suggest_usernames(p_username text)
+returns setof text language plpgsql volatile security definer set search_path = public as $$
+declare v_base text := left(regexp_replace(p_username, '[^A-Za-z0-9_]', '', 'g'), 16);
+begin
+  if auth.uid() is null then raise exception 'NOT_AUTHENTICATED'; end if;
+  if coalesce(v_base, '') = '' then return; end if;
+  return query
+    -- Three digits first. Four digits only when those are nearly used up.
+    select c.name from (
+      select v_base || n as name, 1 as preference from generate_series(100, 999) n
+      union all
+      select v_base || n, 2 from generate_series(1000, 9999) n
+    ) c
+    where not exists (select 1 from profiles p where lower(p.username) = lower(c.name))
+    order by c.preference, random() limit 3;
+end $$;
+
+revoke execute on function suggest_usernames from public, anon, authenticated;
+grant execute on function suggest_usernames to authenticated, service_role;
+```
+
 ## 4.5 API surface
 
 Calls go through `supabase_flutter`: `rpc()` for mutations, `from().select()` for reads allowed by RLS, and HTTPS GET for CDN snapshots, with a file pass in the `Authorization` header (D3 3.1).
@@ -1696,6 +1724,7 @@ Calls go through `supabase_flutter`: `rpc()` for mutations, `from().select()` fo
 | `join_league` | invite code or global league id | league id | `LEAGUE_NOT_FOUND`, `LEAGUE_STARTED`, `LEAGUE_FULL` |
 | `start_private_league` | league id | matches created | `NOT_ENOUGH_MEMBERS`, `LEAGUE_STARTED` |
 | `equip_cosmetic` | cosmetic id | none | `COSMETIC_NOT_OWNED` |
+| `suggest_usernames` | username that was taken | up to 3 free usernames | – |
 
 - Any mutation can also return `NOT_AUTHENTICATED`, `SQUAD_NOT_FOUND` or `ACCOUNT_SUSPENDED`. `INVALID_TRANSFER` means malformed input (a client bug). `GAMEWEEK_STATE` is raised only to the worker.
 - `STALE_VERSION` means another device changed the squad. The client refetches and asks the user to redo the action. It never retries automatically.

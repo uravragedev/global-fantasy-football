@@ -6,7 +6,14 @@ import 'package:app/core/config/env.dart';
 import 'package:app/core/session/invite_store.dart';
 import 'package:app/core/session/session_controller.dart';
 import 'package:app/design_system/design_system.dart';
+import 'package:app/features/co_manager/presentation/accept_invite_screen.dart';
+import 'package:app/features/co_manager/presentation/co_manager_screen.dart';
 import 'package:app/features/gallery/gallery_screen.dart';
+import 'package:app/features/leagues/presentation/country_screen.dart';
+import 'package:app/features/leagues/presentation/league_screen.dart';
+import 'package:app/features/leagues/presentation/leagues_screen.dart';
+import 'package:app/features/leagues/presentation/new_league_screen.dart';
+import 'package:app/features/leagues/presentation/rivalry_screen.dart';
 import 'package:app/features/onboarding/presentation/profile_screen.dart';
 import 'package:app/features/onboarding/presentation/sign_in_screen.dart';
 import 'package:app/features/onboarding/presentation/welcome_screen.dart';
@@ -56,8 +63,16 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: AppPaths.newSquad,
-        builder: (context, state) =>
-            TestSquadScreen(onLookAround: () => router.go(AppPaths.discover)),
+        builder: (context, state) => TestSquadScreen(
+          onLookAround: () => router.go(AppPaths.discover),
+          onBecomeCoManager: () => router.go(AppPaths.becomeCoManager),
+        ),
+        routes: [
+          GoRoute(
+            path: 'co-manager',
+            builder: (context, state) => const AcceptInviteScreen(),
+          ),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
@@ -114,31 +129,38 @@ GoRouter appRouter(Ref ref) {
           ),
           _tab(
             AppPaths.leagues,
-            (l10n, state) => PlaceholderScreen(
-              title: l10n.tabLeagues,
-              isTabRoot: true,
-              links: {
-                l10n.screenNewLeague: '/leagues/new',
-                l10n.screenLeague: '/leagues/1',
-                l10n.screenLeaderboards: '/leaderboards',
-              },
+            (l10n, state) => LeaguesScreen(
+              actions: const [TabActions()],
+              onOpenLeague: (id) => router.go('${AppPaths.leagues}/$id'),
+              onNewLeague: () => router.go('${AppPaths.leagues}/new'),
+              onOpenCountry: () => router.go('${AppPaths.leagues}/country'),
+              onOpenLeaderboards: () =>
+                  router.push<void>('/leaderboards').ignore(),
             ),
             [
               _screen(
                 'new',
-                (l10n, state) => PlaceholderScreen(title: l10n.screenNewLeague),
+                (l10n, state) => NewLeagueScreen(
+                  onDone: (id) => router.go('${AppPaths.leagues}/$id'),
+                ),
               ),
+              _screen('country', (l10n, state) => const CountryScreen()),
               _screen(
                 r':leagueId(\d+)',
-                (l10n, state) => PlaceholderScreen(
-                  title: l10n.screenLeague,
-                  detail: state.pathParameters['leagueId'],
-                  links: {
-                    l10n.screenRival:
-                        '/leagues/${state.pathParameters['leagueId']}/rival/2',
-                  },
+                (l10n, state) => LeagueScreen(
+                  leagueId: int.parse(state.pathParameters['leagueId']!),
+                  onOpenRivalry: (userId) => router.go(
+                    '${AppPaths.leagues}/${state.pathParameters['leagueId']}'
+                    '/rivalry/$userId',
+                  ),
                 ),
                 [
+                  _screen(
+                    'rivalry/:userId',
+                    (l10n, state) => RivalryScreen(
+                      opponentUserId: state.pathParameters['userId']!,
+                    ),
+                  ),
                   _screen(
                     r'rival/:squadId(\d+)',
                     (l10n, state) => PlaceholderScreen(
@@ -156,12 +178,14 @@ GoRouter appRouter(Ref ref) {
               title: l10n.tabProfile,
               isTabRoot: true,
               links: {
+                l10n.screenCoManager: '/profile/co-manager',
                 l10n.screenInventory: '/profile/inventory',
                 l10n.screenWatchlist: '/watchlist',
                 if (Env.name == 'staging') l10n.screenGallery: '/gallery',
               },
             ),
             [
+              _screen('co-manager', (l10n, state) => const CoManagerScreen()),
               _screen(
                 'inventory',
                 (l10n, state) => PlaceholderScreen(

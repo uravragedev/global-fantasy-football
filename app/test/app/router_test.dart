@@ -42,13 +42,13 @@ void main() {
       final app = AppDriver(tester);
       await app.start(status: ready);
       await app.openTab('Leagues');
-      await app.tap('League');
-      await app.tap('Rival lineup');
-      expect(app.location, '/leagues/1/rival/2');
+      await app.tap('Lagos Legends');
+      await app.tap('tunde');
+      expect(app.location, '/leagues/1/rivalry/user-2');
       await app.openTab('Discover');
       expect(app.location, '/discover');
       await app.openTab('Leagues');
-      expect(app.location, '/leagues/1/rival/2');
+      expect(app.location, '/leagues/1/rivalry/user-2');
       // Tapping the open tab goes to its first screen.
       await app.openTab('Leagues');
       expect(app.location, '/leagues');
@@ -131,7 +131,12 @@ void main() {
         '/team', '/team/edit', '/market', '/market/packs', '/market/review', //
         '/discover', '/watchlist', '/player/1', '/compare/1/2', '/leagues', //
         '/leagues/new', '/leagues/1', '/leagues/1/rival/2', '/leaderboards', //
-        '/profile', '/profile/inventory', '/shop', '/settings', //
+        '/leagues/country', '/leagues/1/rivalry/user-2', //
+        '/profile',
+        '/profile/co-manager',
+        '/profile/inventory',
+        '/shop',
+        '/settings', //
         '/join/ABCD1234',
       ]) {
         await app.go(route);

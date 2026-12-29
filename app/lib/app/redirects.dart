@@ -5,6 +5,7 @@ abstract final class AppPaths {
   static const signIn = '/sign-in';
   static const newProfile = '/welcome/profile';
   static const newSquad = '/squad/new';
+  static const becomeCoManager = '/squad/new/co-manager';
   static const join = '/join';
   static const settings = '/settings';
 
@@ -74,6 +75,7 @@ String? redirectFor(SessionStatus status, Uri uri, {String? savedInvite}) {
     case SessionStatus.needsSquad:
       final isAllowed =
           path == AppPaths.newSquad ||
+          path == AppPaths.becomeCoManager ||
           path == AppPaths.settings ||
           _isOpenToAll(path);
       return isAllowed ? null : withInvite(AppPaths.newSquad);
@@ -81,7 +83,8 @@ String? redirectFor(SessionStatus status, Uri uri, {String? savedInvite}) {
       final isOnboarding =
           _signedOutPaths.contains(path) ||
           path == AppPaths.newProfile ||
-          path == AppPaths.newSquad;
+          path == AppPaths.newSquad ||
+          path == AppPaths.becomeCoManager;
       if (!isOnboarding) return null;
       return code == null ? AppPaths.team : '${AppPaths.join}/$code';
   }

@@ -155,7 +155,9 @@ void main() {
       requests.last.query,
       containsPair('seasons.status', 'neq.completed'),
     );
-    expect(requests.last.query, containsPair('user_id', 'eq.user-1'));
+    // A co-manager owns no squad. Row-level security shows only own and
+    // shared squads (supabase/tests/social.test.ts).
+    expect(requests.last.query.keys, isNot(contains('user_id')));
 
     answers['/rest/v1/squads'] = [
       (

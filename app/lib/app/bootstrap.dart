@@ -3,6 +3,10 @@ import 'package:app/core/config/env.dart';
 import 'package:app/core/session/account_repository.dart';
 import 'package:app/core/session/invite_store.dart';
 import 'package:app/core/session/supabase_account_repository.dart';
+import 'package:app/features/co_manager/data/co_manager_repository.dart';
+import 'package:app/features/co_manager/data/supabase_co_manager_repository.dart';
+import 'package:app/features/leagues/data/leagues_repository.dart';
+import 'package:app/features/leagues/data/supabase_leagues_repository.dart';
 import 'package:app/features/team/data/squad_repository.dart';
 import 'package:app/features/team/data/supabase_squad_repository.dart';
 import 'package:flutter/widgets.dart';
@@ -27,6 +31,16 @@ Future<void> bootstrap() async {
           client == null
               ? const UnconfiguredSquadRepository()
               : SupabaseSquadRepository(client),
+        ),
+        leaguesRepositoryProvider.overrideWithValue(
+          client == null
+              ? const UnconfiguredLeaguesRepository()
+              : SupabaseLeaguesRepository(client),
+        ),
+        coManagerRepositoryProvider.overrideWithValue(
+          client == null
+              ? const UnconfiguredCoManagerRepository()
+              : SupabaseCoManagerRepository(client),
         ),
       ],
       child: const App(),

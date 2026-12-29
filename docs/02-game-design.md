@@ -630,7 +630,7 @@ Given in every private league when the gameweek is final.
 - A country's score is the **average** gameweek score of its squads, so size gives no advantage.
 - A squad counts if its owner chose a country and changed the squad in the last 4 gameweeks. Banned users are left out.
 - A country needs 20 such squads **(setting)**. The others play together as "Rest of the world".
-- Each gameweek a country meets one of similar rank, without repeating an opponent within 4 gameweeks where possible. Win 3, draw 1. An odd country plays the average of all countries.
+- Each gameweek a country meets one of similar rank, without repeating an opponent within 4 gameweeks. That always works from 10 countries on; with fewer, a repeat is sometimes unavoidable. Win 3, draw 1. An odd country plays the average of all countries.
 - The country is fixed when the gameweek opens. A user can change it once a season, from the next gameweek on.
 - Countries appear as name and code, without flags. Reward: the season's winning country gets a badge for everyone who counted in at least 10 gameweeks.
 

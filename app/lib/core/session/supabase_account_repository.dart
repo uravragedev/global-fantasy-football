@@ -73,8 +73,8 @@ class SupabaseAccountRepository implements AccountRepository {
     final squads = await guardRequest(
       () => _client
           .from('squads')
+          // Row-level security leaves the user's own and shared squad.
           .select('id, seasons!inner(status)')
-          .eq('user_id', _userId)
           .neq('seasons.status', 'completed')
           .limit(1),
     );

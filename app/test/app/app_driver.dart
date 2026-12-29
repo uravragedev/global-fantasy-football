@@ -5,6 +5,8 @@ import 'package:app/core/session/invite_store.dart';
 import 'package:app/core/session/session_controller.dart';
 import 'package:app/core/time/clock_provider.dart';
 import 'package:app/design_system/design_system.dart';
+import 'package:app/features/co_manager/data/co_manager_repository.dart';
+import 'package:app/features/leagues/data/leagues_repository.dart';
 import 'package:app/features/team/data/squad_repository.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +14,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/fakes.dart';
+import '../features/co_manager/fake_co_managers.dart';
+import '../features/leagues/fake_leagues.dart';
 import '../features/team/fake_squads.dart';
 
 /// Starts the whole app the way a phone does.
@@ -23,6 +27,8 @@ class AppDriver {
   late FakeAccounts accounts;
   FakeInvites invites = FakeInvites();
   FakeSquads squads = FakeSquads(team: buildTeam());
+  final FakeLeagues leagues = FakeLeagues();
+  final FakeCoManagers coManagers = FakeCoManagers();
   final FakeClock clock = FakeClock();
 
   Future<void> start({
@@ -34,6 +40,9 @@ class AppDriver {
   }) async {
     accounts = withAccounts ?? FakeAccounts(status: status);
     squads.onCreated = () => accounts.serverStatus = SessionStatus.ready;
+    coManagers
+      ..onAccepted = squads.onCreated
+      ..onLeft = () => accounts.serverStatus = SessionStatus.needsSquad;
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = Size(360, height);
@@ -58,6 +67,8 @@ class AppDriver {
           accountRepositoryProvider.overrideWithValue(accounts),
           inviteStoreProvider.overrideWithValue(invites),
           squadRepositoryProvider.overrideWithValue(squads),
+          leaguesRepositoryProvider.overrideWithValue(leagues),
+          coManagerRepositoryProvider.overrideWithValue(coManagers),
           clockProvider.overrideWithValue(clock),
         ],
         child: const App(),

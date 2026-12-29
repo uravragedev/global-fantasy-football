@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/core/app_failure.dart';
+import 'package:app/core/no_retry.dart';
 import 'package:app/core/session/session_controller.dart';
 import 'package:app/core/time/clock_provider.dart';
 import 'package:app/domain/models/squad.dart';
@@ -33,11 +34,9 @@ abstract class TeamState with _$TeamState {
   bool get isOpen => team.isOpenAt(asOf);
 }
 
-Duration? _noRetry(int count, Object error) => null;
-
 /// The user's squad. Changes show at once and are saved shortly after.
 /// Null when the user has no squad.
-@Riverpod(keepAlive: true, retry: _noRetry)
+@Riverpod(keepAlive: true, retry: noRetry)
 class SquadController extends _$SquadController {
   static const saveDelay = Duration(milliseconds: 800);
 
@@ -53,8 +52,10 @@ class SquadController extends _$SquadController {
   Future<TeamState?> build() async {
     _load++;
     _saving = null;
-    // Another account means another squad.
-    ref.watch(sessionControllerProvider.select((s) => s.isSignedIn));
+    // Another account, or a new or lost squad, means another team.
+    ref.watch(
+      sessionControllerProvider.select((s) => s == SessionStatus.ready),
+    );
     // Leaving the app must not lose a change that is still waiting.
     final lifecycle = AppLifecycleListener(onHide: () => flush().ignore());
     ref.onDispose(() {
@@ -128,6 +129,10 @@ class SquadController extends _$SquadController {
       } on AppFailure catch (failure) {
         if (!ref.mounted || load != _load) return;
         ref.read(teamMessageProvider.notifier).show(failure);
+        if (failure.code == 'SQUAD_NOT_FOUND') {
+          // The owner removed this co-manager.
+          ref.read(sessionControllerProvider.notifier).refresh().ignore();
+        }
         if (failure.code == 'STALE_VERSION') {
           ref.invalidateSelf();
         } else {

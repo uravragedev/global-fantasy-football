@@ -80,13 +80,16 @@ end $$;
 
 -- Which players in the caller's lineup fit a theme.
 create or replace function get_theme_matches(p_fantasy_league_id bigint)
-returns setof bigint language sql stable security definer set search_path = public as $$
-  select l.player_id from fantasy_leagues f
+returns table (player_id bigint, name text, is_starter boolean)
+language sql stable security definer set search_path = public as $$
+  select l.player_id, p.name, l.slot <= 11 from fantasy_leagues f
   join lineup_players l on l.gameweek_id = coalesce(
          (select id from gameweeks where season_id = f.season_id and number = f.start_gameweek
              and status <> 'upcoming'), current_gameweek_id())
+  join players p on p.id = l.player_id
   where f.id = p_fantasy_league_id and f.kind = 'event' and l.squad_id in (select my_squad_ids())
     and matches_rule(f.rule, l.player_id, l.gameweek_id)
+  order by l.slot
 $$;
 
 -- As in 0007. A theme can be joined until the first player of the squad locks.

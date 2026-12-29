@@ -12,5 +12,6 @@ export 'components/price_tag.dart';
 export 'components/shirt.dart';
 export 'components/skeleton_block.dart';
 export 'components/status_badge.dart';
+export 'components/surface_card.dart';
 export 'theme.dart';
 export 'tokens.dart';

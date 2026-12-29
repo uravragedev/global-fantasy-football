@@ -412,8 +412,12 @@ describe('theme weeks', () => {
     await createSquad(team);
     const id = await theme({ exclude_leagues: ['AAA1'], best_of: 5 });
     await h.rows('set local role authenticated');
-    const fitting = await h.rows<{ id: string }>('select get_theme_matches($1) id', id);
+    const fitting = await h.rows<{ id: string; is_starter: boolean }>(
+      'select player_id id, is_starter from get_theme_matches($1)',
+      id,
+    );
     await h.rows('reset role');
+    expect(fitting.filter((r) => r.is_starter)).toHaveLength(1);
     expect(fitting.map((r) => Number(r.id)).sort((a, b) => a - b)).toEqual(
       team.slice(10).sort((a, b) => a - b),
     );
@@ -519,26 +523,31 @@ describe('country weeks', () => {
     ]);
   });
 
-  it.each([5, 6])('with %i countries nobody meets the same one within 4 weeks', async (n) => {
-    await countries(
-      Object.fromEntries(['AR', 'BR', 'CL', 'DE', 'EG', 'FR'].slice(0, n).map((c) => [c, 2])),
-    );
-    // Five opponents, the average included: five weeks without a repeat.
-    for (let week = 2; week <= 6; week++) {
+  // With 6 teams (5 countries play the average as well) three weeks can always be free of repeats.
+  // From 10 on, no four weeks before can block a fifth.
+  it.each([
+    [5, 3],
+    [6, 3],
+    [10, 12],
+  ])('with %i countries nobody repeats a match within 4 weeks, for %i weeks', async (n, weeks) => {
+    const codes = ['AR', 'BR', 'CL', 'DE', 'EG', 'FR', 'GH', 'HR', 'IE', 'JP'].slice(0, n);
+    await countries(Object.fromEntries(codes.map((code) => [code, 2])));
+    for (let week = 2; week < 2 + weeks; week++) {
       if (week > 2) await roll(week - 1);
       await h.rows(
-        `insert into squad_changes (squad_id, gameweek_id, kind, changed_at)
-         select id, $1, 'lineup', now() - make_interval(hours => $1) from squads`,
+        `insert into squad_changes (squad_id, gameweek_id, kind) select id, $1, 'lineup' from squads`,
         week - 1,
       );
-      expect(await open(week)).toBe(3);
+      expect(await open(week)).toBe(Math.ceil(n / 2));
       await h.rows('update squad_gameweeks set points = random() * 50, scored_at = now()');
       await h.rows('select resolve_country_week($1)', week);
     }
+    const pair = `least(home_country, coalesce(away_country, '')) a, greatest(home_country, coalesce(away_country, '')) b`;
     expect(
-      await h.value(`select count(distinct (least(home_country, coalesce(away_country, '')),
-        greatest(home_country, coalesce(away_country, '')))) from country_matches`),
-    ).toBe(15);
+      await h.value(`with m as (select gameweek_id, ${pair} from country_matches)
+        select count(*) from m x join m y using (a, b)
+        where y.gameweek_id between x.gameweek_id + 1 and x.gameweek_id + 4`),
+    ).toBe(0);
   });
 
   it('leave out inactive and banned users, and users without a country', async () => {

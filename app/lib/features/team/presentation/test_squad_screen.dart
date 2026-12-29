@@ -8,9 +8,14 @@ import 'package:material_ui/material_ui.dart';
 
 /// Stands in for the squad builder until P15.
 class TestSquadScreen extends ConsumerWidget {
-  const TestSquadScreen({required this.onLookAround, super.key});
+  const TestSquadScreen({
+    required this.onLookAround,
+    required this.onBecomeCoManager,
+    super.key,
+  });
 
   final VoidCallback onLookAround;
+  final VoidCallback onBecomeCoManager;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,6 +45,12 @@ class TestSquadScreen extends ConsumerWidget {
             label: l10n.lookAround,
             kind: AppButtonKind.secondary,
             onPressed: onLookAround,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: l10n.becomeCoManager,
+            kind: AppButtonKind.text,
+            onPressed: onBecomeCoManager,
           ),
         ],
       ),

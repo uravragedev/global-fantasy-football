@@ -179,10 +179,7 @@ void main() {
       tester,
     ) async {
       final app = await open(tester);
-      expect(
-        find.text('International break, Aug 9 to Aug 17'),
-        findsOneWidget,
-      );
+      expect(find.text('International break, Aug 9 to Aug 17'), findsOneWidget);
       expect(find.text('45.1 – 48.2'), findsOneWidget);
       expect(find.text('Match 1 of 2'), findsOneWidget);
       await app.tap('Your score counts for Nigeria.');
@@ -215,10 +212,8 @@ void main() {
     testWidgets('says when there are no more breaks', (tester) async {
       await open(
         tester,
-        prepare: (leagues) => leagues.country = countrySeason(
-          hasBreaks: false,
-          matches: [],
-        ),
+        prepare: (leagues) =>
+            leagues.country = countrySeason(hasBreaks: false, matches: []),
       );
       expect(find.textContaining('no more international'), findsOneWidget);
     });

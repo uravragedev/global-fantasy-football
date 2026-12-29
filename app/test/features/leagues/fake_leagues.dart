@@ -81,6 +81,7 @@ class FakeLeagues implements LeaguesRepository {
       (name: 'Ivo Tarek', isStarter: false),
     ],
   );
+
   /// A break from Monday 9 to Tuesday 17 August. It is Saturday the 14th.
   CountrySeason country = countrySeason();
 

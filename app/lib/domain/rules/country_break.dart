@@ -1,7 +1,10 @@
 import 'package:app/domain/models/leagues.dart';
 
 /// The running break, or else the next one. Null after the last one.
-InternationalBreak? currentBreak(List<InternationalBreak> breaks, DateTime now) {
+InternationalBreak? currentBreak(
+  List<InternationalBreak> breaks,
+  DateTime now,
+) {
   for (final item in breaks) {
     if (now.isBefore(item.endsOn.add(const Duration(days: 1)))) return item;
   }

@@ -81,6 +81,7 @@ class CountryCard extends ConsumerWidget {
   ];
 }
 
-String kickoffText(AppLocalizations l10n, CountryMatch match) => DateFormat.MMMEd(
-  l10n.localeName,
-).add_Hm().format(match.kicksOffAt.toLocal());
+String kickoffText(AppLocalizations l10n, CountryMatch match) =>
+    DateFormat.MMMEd(
+      l10n.localeName,
+    ).add_Hm().format(match.kicksOffAt.toLocal());

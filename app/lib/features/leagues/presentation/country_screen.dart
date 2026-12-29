@@ -118,7 +118,10 @@ class _MatchRow extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(
-        l10n.matchTitle(l10n.teamName(match.home), l10n.opponentName(match.away)),
+        l10n.matchTitle(
+          l10n.teamName(match.home),
+          l10n.opponentName(match.away),
+        ),
         style: AppText.body,
       ),
       subtitle: Text(

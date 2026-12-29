@@ -241,9 +241,7 @@ class SupabaseLeaguesRepository implements LeaguesRepository {
             .eq('season_id', squad.seasonId)
             .order('starts_on', ascending: true),
       ),
-      guardRequest(
-        () => _client.rpc<List<dynamic>>('get_my_country_matches'),
-      ),
+      guardRequest(() => _client.rpc<List<dynamic>>('get_my_country_matches')),
       guardRequest(
         () => _client
             .from('country_standings')

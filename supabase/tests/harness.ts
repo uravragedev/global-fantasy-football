@@ -23,16 +23,18 @@ export class Harness {
     const tables = await client.query<{ tablename: string }>(
       `select tablename from pg_tables where schemaname = 'public'`,
     );
-    const config = await client.query<{ value: unknown }>(
-      `select value from app_config where key = 'packs'`,
+    const config = await client.query<{ key: string; value: unknown }>(
+      'select key, value from app_config',
     );
     const list = tables.rows.map((r) => `public."${r.tablename}"`).join(', ');
     await client.query(`truncate ${list} restart identity cascade`);
-    // Tests use the pack settings that the migration ships.
-    await client.query(
-      `insert into app_config (key, is_public, value) values ('packs', true, $1)`,
-      [JSON.stringify(config.rows[0]?.value)],
-    );
+    // Tests use the settings that the migrations ship.
+    for (const { key, value } of config.rows) {
+      await client.query('insert into app_config (key, is_public, value) values ($1, true, $2)', [
+        key,
+        JSON.stringify(value),
+      ]);
+    }
     return new Harness(client);
   }
 
@@ -72,13 +74,14 @@ export class Harness {
     );
   }
 
-  async createUser(): Promise<string> {
+  async createUser(country = 'BR'): Promise<string> {
     const id = randomUUID();
     await this.rows('insert into auth.users (id) values ($1)', id);
     await this.rows(
-      `insert into profiles (user_id, username, country_code, is_16_plus) values ($1, $2, 'BR', true)`,
+      `insert into profiles (user_id, username, country_code, is_16_plus) values ($1, $2, $3, true)`,
       id,
       `u${id.slice(0, 8)}`,
+      country,
     );
     return id;
   }

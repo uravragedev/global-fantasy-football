@@ -393,6 +393,33 @@ ACCEPTANCE:
 TEST: Widget tests for every state in screen 13. Compare 200 random card transfers between Dart and save_squad.
 ```
 
+**P31: Shareable result card** (run after P23)
+```text
+CONTEXT: docs/05 5.1-5.2 and screen 3.
+TASK: A share button on the gameweek summary that draws an image of the user's result: points, rank, best player and
+fantasy league result. Drawn from our own widgets. Propose the share package first and wait.
+ACCEPTANCE:
+- Text stays readable at chat preview size. A long username or a large score fits.
+- It shows only the user's own data. Rivals appear only as "beat 84% of managers".
+- No club badges, league logos, photos, real kits or gambling words.
+- Sharing offline works, because the image is made on the phone.
+TEST: Golden images for a normal, a very high and a negative score.
+```
+
+**P30: Scout record** (pre-season)
+```text
+CONTEXT: transfers, squad_players and player_prices in docs/04, docs/05 profile screen.
+TASK: Propose a read-only function for the players a user signed early: name, ownership when signed, ownership now,
+points since. Then a "Scout record" section on the profile.
+ACCEPTANCE:
+- Ownership when signed is the published value of that gameweek, never a recalculation.
+- A player counts only if he was under 5% owned when signed and has at least three times that now. Both limits are
+  settings.
+- Selling and buying a player again does not count him twice. Players from the first squad count too.
+- Empty state: "Sign a player before he is popular and he appears here."
+TEST: Each acceptance line, and a user with no squad.
+```
+
 ### Business and release
 
 **P24: Cosmetics, shop and purchases**

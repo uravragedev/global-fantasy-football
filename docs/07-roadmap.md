@@ -29,7 +29,7 @@
 | **7** | 29 Mar–11 Apr | **Buffer.** Finish overruns; weekly close and finalise jobs | Usability test with 5 people; fixes | S6 | P16 |
 | **8** | 12–25 Apr | Market, transfers, chips; closed alpha starts 19 Apr | Leagues, leaderboards | S7 | P17–P18 |
 | **9** | 26 Apr–9 May | Live polling, live view, breakdown; private H2H leagues | Shop, inventory, 20 cosmetics | S8 | P19–P20 |
-| **10** | 10–23 May | Player profile, compare, discovery, watchlist; global leagues, leaderboards. **Open beta** | 20 more cosmetics, store art | S9 | P21–P23 |
+| **10** | 10–23 May | Player profile, compare, discovery, watchlist; global leagues, leaderboards, shareable result card. **Open beta** | 20 more cosmetics, store art | S9 | P21–P23, P31 |
 | **11** | 24 May–6 Jun | Cosmetics, RevenueCat, coins and packs, push, settings, export and delete | Store screenshots, website, pack and card art | S10 | P24–P26, P29 |
 | **12** | 7–20 Jun | **Buffer.** Accessibility, performance, security pass; submit by 13 Jun | Accessibility review, fixes | S11 | P27–P28 |
 | **13** | 21 Jun–4 Jul | Review responses, **release**, monitoring, runbook | Launch assets | S12 | – |
@@ -48,7 +48,7 @@ The beta needs real matches in May–July, when European leagues are finishing o
 
 | Week | Work |
 |---|---|
-| 1–2 | Fix release issues; load test; final league factors from full-season data |
+| 1–2 | Fix release issues; load test; final league factors from full-season data; scout record (P30, 3 days), released as an app update |
 | 3 | Promotion and relegation, new squads, initial prices published 20 July |
 | 4 | Squad building opens 26 July; private league invites push |
 | 5 | Freeze. No deployments from 6 August until GW1 is finalised, except emergencies |
@@ -63,15 +63,14 @@ Cut from the top when a gate slips. Do not cut quality of the engine, locks or a
 |---|---|---|---|
 | 1 | Spanish and Portuguese at launch | 4 days | Add in season |
 | 2 | Compare two players | 3 days | Low |
-| 3 | Free season-pass track | 5 days | None |
-| 4 | Goal alerts, watchlist price alerts | 3 days | Low |
-| 5 | Country leaderboard | 1 day | Low |
-| 6 | Spotlight chip | 2 days | Loses a discovery hook |
-| 7 | Shop purchases (keep earned cosmetics) | 6 days | Delays revenue, not learning |
-| 8 | Coins and packs | 5 days | Loses a weekly reward; no money lost |
-| 9 | Reduce to 20 leagues | Little code, much checking | Last resort; weakens the idea |
+| 3 | Goal alerts, watchlist price alerts | 3 days | Low |
+| 4 | Country leaderboard | 1 day | Low |
+| 5 | Spotlight chip | 2 days | Loses a discovery hook |
+| 6 | Shop purchases (keep earned cosmetics) | 6 days | Delays revenue, not learning |
+| 7 | Coins and packs | 5 days | Loses a weekly reward; no money lost |
+| 8 | Reduce to 20 leagues | Little code, much checking | Last resort; weakens the idea |
 
-**Already cut from MVP:** paid season pass, gems, free-text chat, heat maps, progressive carries, cups and continental matches, draft mode, knockout leagues, dark theme, tablet layouts, web app, player photos and club badges, user images, scout subscription, women's leagues.
+**Already cut from MVP:** season pass (free and paid), gems, free-text chat, heat maps, progressive carries, cups and continental matches, draft mode, knockout leagues, dark theme, tablet layouts, web app, player photos and club badges, user images, scout subscription, women's leagues.
 
 ## 7.6 Capacity check
 
@@ -82,16 +81,16 @@ Cut from the top when a gate slips. Do not cut quality of the engine, locks or a
 | Engine: scoring, analytics, pricing, replay | 17 |
 | Squad, Edit squad, lineup, market, transfers, chips | 24 |
 | Live, leagues, leaderboards | 16 |
-| Profile, analytics, discovery | 9 |
+| Profile, analytics, discovery, result card | 11 |
 | Shop, push, settings, privacy | 11 |
 | Coins and packs | 5 |
 | Hardening and release | 8 |
-| **Planned** | **127** |
+| **Planned** | **129** |
 | Available: 13 sprints × 10 days | 130 |
-| Unallocated | **3 (2%)** |
+| Unallocated | **1 (1%)** |
 
-- Edit squad and packs used 7 of the 10 spare days. The 3 left sit in sprints 7 and 12. The cut list (7.5) can release about 29 more, and pre-season adds five weeks before the date that really matters, GW1.
-- This is **tight but realistic only with full-time work**. At 20 hours a week, plan 11–12 months or launch with cuts 1–8 and 20 leagues.
+- Edit squad, packs and the result card used 9 of the 10 spare days. The last one sits in sprint 12. The scout record is outside this count, in pre-season. The cut list (7.5) can release about 24 more, and pre-season adds five weeks before the date that really matters, GW1.
+- This is **tight but realistic only with full-time work**. At 20 hours a week, plan 11–12 months or launch with cuts 1–7 and 20 leagues.
 - AI tools speed up screens and boilerplate most. They help least with data quirks, store review and balance, so the time is weighted toward those.
 
 ## 7.7 After launch

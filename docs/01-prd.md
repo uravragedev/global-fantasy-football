@@ -67,22 +67,26 @@ Assumption: the FPL and Sorare rows reflect general product knowledge, not a fre
 | US-15 | I can delete my account in the app | Completed immediately |
 | US-16 | I can change my mix of positions in Edit squad | Five places per line; several changes in one save; cost shown first |
 | US-17 | I can earn coins and open regional packs | Coins only from playing; chances and players shown before opening |
+| US-19 | I can share my gameweek result as an image | Works from the gameweek summary; no real photos, badges or logos |
+| US-20 | I can show players I signed before they were popular | Profile shows ownership when signed and now |
 | US-18 | I can find players from leagues I don't follow | One suggestion per league in Discover, and a market filter |
 
 ## 1.6 Scope (MoSCoW)
 
 | Must (MVP) | Should (MVP if on schedule) | Could (post-MVP) | Won't (season 1) |
 |---|---|---|---|
-| Auth, onboarding, squad builder | Free season-pass track | Paid season pass | Real-money play |
+| Auth, onboarding, squad builder | | Season pass, free and paid | Real-money play |
 | Pitch lineup with drag and drop | Lock-screen score widgets | Gems and consumable IAP | Paid random packs, selling coins, trading |
 | Transfers, captain, 4 chips | Rival comparison view | Free-text chat with moderation | Player photos, club badges |
 | Rolling locks, auto-subs | Goal push alerts | Heat maps, if a provider supplies them | Women's leagues, cups |
-| Scoring engine, multipliers, weekly prices | Shareable result card | Knockout cups, draft mode | Web app |
+| Scoring engine, multipliers, weekly prices | | Knockout cups, draft mode | Web app |
 | Analytics profile | Spanish and Portuguese (Brazil) | More leagues (Croatia, Czechia, Nigeria, India) | User-generated images |
 | Private H2H leagues, preset reactions | | Goal-celebration animations beyond 4 | |
 | 6 global leagues, leaderboards | | Scout subscription with deeper data views (not gameplay) | |
 | 40 cosmetics, shop, inventory | | | |
 | Earned coins and regional packs | | | |
+| Shareable result card | | | |
+| Scout record on the profile (pre-season update) | | | |
 | Discovery feed, watchlist, push reminders | | | |
 
 "Should" items are the first cuts. D7 lists the cut order.

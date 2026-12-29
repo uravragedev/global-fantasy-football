@@ -1,5 +1,6 @@
 import pg from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { configV1, launchLeagues } from '../../packages/engine/test/gameDesign.ts';
 import { DATABASE_URL } from './harness.ts';
 
 const client = new pg.Client({ connectionString: DATABASE_URL });
@@ -30,4 +31,17 @@ it('seeds the season, leagues, config and demo players', async () => {
     leagues_in_packs: 30,
     pack_leagues: 30,
   });
+});
+
+it('seeds the scoring config and multipliers of docs/02', async () => {
+  const configs = await client.query('select version, config from scoring_configs');
+  expect(configs.rows).toEqual([{ version: 1, config: configV1 }]);
+  const { rows } = await client.query<{ code: string; attack: number; defence: number }>(
+    'select code, attack_mult::float attack, defence_mult::float defence from leagues',
+  );
+  expect(Object.fromEntries(rows.map((row) => [row.code, [row.attack, row.defence]]))).toEqual(
+    Object.fromEntries(
+      [...launchLeagues.values()].map((l) => [l.code, [l.attackMult, l.defenceMult]]),
+    ),
+  );
 });

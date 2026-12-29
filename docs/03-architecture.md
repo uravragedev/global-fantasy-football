@@ -166,6 +166,9 @@ sequenceDiagram
 ```
 
 - **Idempotent:** points are always recomputed from stats, never incremented. Same input and config version gives the same rows.
+- **One fixture, one transaction:** `scoreFixtures(ids)` writes a `score_fixture` run for each fixture, then one `refresh_player_gameweek_points` run for each gameweek that changed. A broken fixture is recorded as failed and the rest go on.
+- **Which rules:** the newest config that had started by the gameweek of the fixture, up to the active version. Higher versions are drafts.
+- **Elo:** the values frozen on the fixture at kickoff. If they are missing, the current club values are used.
 - **Correction before finalisation:** the changed fixture rescores automatically and users see an "Updated" tag.
 - **Correction after finalisation:** stored, but points stay. A manual `rescore --gameweek N --reason "..."` command exists for scoring bugs and writes to `audit_log`.
 - **Live totals** are calculated on the device from the live file. The server does not rescore 100,000 squads a minute.

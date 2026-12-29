@@ -681,7 +681,9 @@ describe('co-managers', () => {
       { username: name, kinds: ['chip', 'lineup', 'transfer'] },
     ]);
     // Jobs change lineups too, but nobody did it.
-    await h.rows(`select set_config('request.jwt.claim.sub', '', true)`);
+    await h.rows(
+      `select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true)`,
+    );
     await h.rows(
       'update squad_gameweeks set captain_id = vice_captain_id, vice_captain_id = captain_id',
     );

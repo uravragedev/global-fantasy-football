@@ -95,46 +95,46 @@ class FakeLeagues implements LeaguesRepository {
   );
 
   @override
-  Future<List<LeagueSummary>> fetchMine() async => _call('fetchMine', mine);
+  Future<List<LeagueSummary>> fetchMine() => _call('fetchMine', mine);
 
   @override
-  Future<LeagueDetail> fetchLeague(int id) async =>
+  Future<LeagueDetail> fetchLeague(int id) =>
       _call('fetchLeague $id', detail);
 
   @override
-  Future<int> create(String name) async => _call('create $name', 5);
+  Future<int> create(String name) => _call('create $name', 5);
 
   @override
-  Future<int> join(String inviteCode) async => _call('join $inviteCode', 1);
+  Future<int> join(String inviteCode) => _call('join $inviteCode', 1);
 
   @override
   Future<void> start(int id) async {
-    _call('start $id', null);
+    await _call('start $id', null);
     detail = _withStart(detail);
   }
 
   @override
   Future<({String username, List<RivalryWeek> weeks})> fetchRivalry(
     String opponentUserId,
-  ) async =>
+  ) =>
       _call('fetchRivalry $opponentUserId', (username: opponent, weeks: weeks));
 
   @override
-  Future<ThemeWeek?> fetchTheme() async => _call('fetchTheme', theme);
+  Future<ThemeWeek?> fetchTheme() => _call('fetchTheme', theme);
 
   @override
   Future<void> joinTheme(int id) async {
-    _call('joinTheme $id', null);
+    await _call('joinTheme $id', null);
     theme = themeWith(theme!, hasJoined: true);
   }
 
   @override
-  Future<CountryWeek> fetchCountryWeek() async =>
+  Future<CountryWeek> fetchCountryWeek() =>
       _call('fetchCountryWeek', country);
 
   @override
   Future<void> changeCountry(String code) async {
-    _call('changeCountry $code', null);
+    await _call('changeCountry $code', null);
     country = (
       myCountry: code,
       countsFor: country.countsFor,
@@ -144,7 +144,7 @@ class FakeLeagues implements LeaguesRepository {
     );
   }
 
-  T _call<T>(String name, T answer) {
+  Future<T> _call<T>(String name, T answer) async {
     calls.add(name);
     final code = failNext;
     failNext = null;

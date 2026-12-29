@@ -5,14 +5,14 @@ part 'co_manager_repository.g.dart';
 
 enum SquadChange { lineup, captain, transfer, chip, pack }
 
-/// [username] is null when that account was deleted.
+/// `username` is null when that account was deleted.
 typedef SquadLogEntry = ({
   DateTime changedAt,
   String? username,
   Set<SquadChange> changes,
 });
 
-/// Who runs the squad. [coManager] is null when the owner is alone.
+/// Who runs the squad. `coManager` is null when the owner is alone.
 typedef SquadManagers = ({
   int squadId,
   String owner,

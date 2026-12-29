@@ -100,8 +100,12 @@ class _Record extends StatelessWidget {
         for (final week in record.weeks.take(RivalryScreen._recentWeeks))
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(l10n.gameweekTitle(week.gameweek), style: AppText.body),
+            title: Text(score(week), style: AppText.heading),
             subtitle: Text(
+              l10n.gameweekTitle(week.gameweek),
+              style: AppText.label.copyWith(color: AppColors.muted),
+            ),
+            trailing: Text(
               l10n.resultText(resultOf(week)),
               style: AppText.label.copyWith(
                 color: switch (resultOf(week)) {
@@ -111,7 +115,6 @@ class _Record extends StatelessWidget {
                 },
               ),
             ),
-            trailing: Text(score(week), style: AppText.heading),
           ),
       ],
     );

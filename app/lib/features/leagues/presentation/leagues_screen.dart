@@ -34,7 +34,7 @@ class LeaguesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tabLeagues), actions: actions),
       body: RefreshIndicator(
-        onRefresh: () async {
+        onRefresh: () {
           ref
             ..invalidate(themeWeekProvider)
             ..invalidate(countryWeekProvider);
@@ -46,7 +46,12 @@ class LeaguesScreen extends ConsumerWidget {
               );
         },
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
           children: [
             SectionTitle(l10n.myLeagues),
             AsyncView(

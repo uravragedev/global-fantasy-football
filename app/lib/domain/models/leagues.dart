@@ -21,7 +21,7 @@ typedef LeagueRow = ({
 
 enum Award { bestCaptain, worstBench, bestFind }
 
-/// [playerName] is null for the worst bench.
+/// `playerName` is null for the worst bench.
 typedef LeagueAward = ({
   Award award,
   int gameweek,
@@ -30,7 +30,7 @@ typedef LeagueAward = ({
   double value,
 });
 
-/// [rows] are in table order. [awards] are newest first.
+/// `rows` are in table order. `awards` are newest first.
 typedef LeagueDetail = ({
   LeagueSummary league,
   int? mySquadId,
@@ -40,7 +40,7 @@ typedef LeagueDetail = ({
 
 typedef ThemePlayer = ({String name, bool isStarter});
 
-/// [points] and [rank] are null before the gameweek was scored.
+/// `points` and `rank` are null before the gameweek was scored.
 typedef ThemeWeek = ({
   int id,
   String key,
@@ -60,7 +60,7 @@ typedef CountryRow = ({
   int points,
 });
 
-/// [away] is null when [home] plays the average of all countries.
+/// `away` is null when `home` plays the average of all countries.
 typedef CountryMatch = ({
   String home,
   String? away,
@@ -68,7 +68,7 @@ typedef CountryMatch = ({
   double? awayScore,
 });
 
-/// [countsFor] is null when the user's score does not count this week.
+/// `countsFor` is null when the user's score does not count this week.
 typedef CountryWeek = ({
   String? myCountry,
   String? countsFor,

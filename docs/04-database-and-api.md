@@ -2043,6 +2043,20 @@ The app asks for a new pass once after a 401. It never retries in a loop.
 
 The view returns criteria 1–2. The client applies 3–5 only to tied rows; private leagues have 20 members at most.
 
+## 4.6b Proposed for the features after launch
+
+Not in the database yet. Each prompt (P32–P36) writes its own migration, after approval.
+
+| Feature | Proposal | Already there |
+|---|---|---|
+| Rivalry | Read function `get_rivalry(p_opponent_user_id)`; index on `h2h_matches` by both squads | `h2h_matches` keeps every result |
+| League awards | Table `league_awards` (fantasy league, gameweek, award, squad, player, value); function `award_league_titles(p_gameweek_id)` in the finalise job | `player_prices.ownership_pct` per gameweek; `lineup_players` |
+| Theme weeks | New `rule` keys `max_age`, `exclude_leagues`, `max_ownership`, `one_per_confederation`, `best_of`; `refresh_league_points` reads them | `fantasy_leagues.kind = 'event'`, joining, rewards |
+| Country vs country | Tables `country_gameweeks` and `country_matches`; `country_code` copied to `squad_gameweeks` when the gameweek opens | `profiles.country_code` |
+| Co-managers | Table `squad_managers` (squad, user, season, role), unique by season and user; table `squad_invites`; table `squad_changes` for the log | Ownership is checked in `assert_owner` and `my_squad_ids`, plus the functions that read `squads.user_id` |
+
+**Risk in co-managers:** `squads.user_id` deletes the squad with the account. That has to change first, together with every function that reads it.
+
 ## 4.7 Volume estimates (season 1)
 
 | Table | Rows per season | Note |

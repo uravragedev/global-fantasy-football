@@ -420,6 +420,71 @@ ACCEPTANCE:
 TEST: Each acceptance line, and a user with no squad.
 ```
 
+### Social features after launch
+
+**P32: League awards** (needs P16, P20)
+```text
+CONTEXT: docs/02 2.14, docs/04 4.6b, docs/05 screen 7.
+TASK: Propose the migration first. Then award_league_titles in the finalise job, the three cards and the Awards tab.
+Calculate past gameweeks once.
+ACCEPTANCE:
+- Running the job twice, or after a correction, leaves one correct set of awards.
+- Ties share an award. A value of 0 or less gives none. Bench Boost users never get Worst bench.
+- Best find uses the ownership published for that gameweek.
+- Outsiders cannot read a league's awards.
+TEST: Each acceptance line, and a league of 2 with equal scores.
+```
+
+**P33: Rivalry page** (needs P20)
+```text
+CONTEXT: docs/02 2.14, docs/04 4.6b, docs/05 screen 7.
+TASK: Propose get_rivalry first. Then the page, opened from a friend's name.
+ACCEPTANCE:
+- Two shared leagues in one gameweek count once. Matches against the league average never count.
+- Home and away do not change the result. Seasons add up.
+- Someone who never played the user gets nothing back.
+TEST: Streaks that end in a draw, a tie for biggest win, two seasons, a deleted account.
+```
+
+**P34: Theme weeks** (needs P23)
+```text
+CONTEXT: docs/02 2.14, refresh_league_points in docs/04, docs/05 screen 7.
+TASK: Propose the new rule keys first. Then the points function, a job that creates the next theme, the card and the
+marker on matching players.
+ACCEPTANCE:
+- The best five matching starters count, without captain doubling. Fewer than five simply count.
+- Existing global leagues keep exactly the same points.
+- Unknown birth dates never match an age theme.
+- Joining closes when the user's first player locks. The server checks it.
+TEST: Every theme with 0, 5 and 6 matching players. A player who turns 21 during the gameweek.
+```
+
+**P35: Country vs country** (needs P16, P23)
+```text
+CONTEXT: docs/02 2.14, docs/04 4.6b, docs/05 screen 7.
+TASK: Propose the migration first. Then copying the country when a gameweek opens, averages, pairing, table and screen.
+ACCEPTANCE:
+- A country with 19 counting squads joins "Rest of the world". One with 20 plays alone.
+- Changing country never changes a past or running gameweek.
+- No response shows who is behind a country's score.
+- Running the job twice changes nothing.
+TEST: Odd and even numbers of countries, no repeat within 4 gameweeks when possible, a tie, a second change of country.
+```
+
+**P36: Co-managers** (needs P17, P20, P29)
+```text
+CONTEXT: docs/02 2.14, docs/04 4.6b, assert_owner and my_squad_ids in docs/04, account deletion in docs/03.
+TASK: List every function and policy that reads squads.user_id and propose the migration first. Then invite, accept,
+remove, change log and screens.
+ACCEPTANCE:
+- One person never manages two squads in a season, also when two invites are accepted at the same moment.
+- A co-manager can do what docs/02 2.14 allows and nothing more. The server decides.
+- Deleting the owner's account hands the squad over. Deleting both removes it.
+- An invite works once, and not after 7 days.
+- Squads without a co-manager behave exactly as before.
+TEST: Every mutation as owner, co-manager, removed co-manager and stranger. Two edits at the same time.
+```
+
 ### Business and release
 
 **P24: Cosmetics, shop and purchases**

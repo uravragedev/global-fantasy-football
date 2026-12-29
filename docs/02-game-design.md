@@ -590,3 +590,56 @@ All numbers live in `app_config.packs`, so they can change without an app releas
 6. A finalised gameweek changes only through an audited manual job.
 7. A squad's `coins` equal the sum of its `coin_transactions`, and never go below 0.
 8. No squad has more than 3 card players after a save.
+
+## 2.14 Social features after launch
+
+None of these changes points, prices or transfers. Numbers marked **(setting)** live in `app_config`, so they can change without an app release.
+
+### Rivalry page
+
+- Counts finalised head-to-head matches between the two users, in every private league and season. Matches against the league average do not count.
+- If two friends meet in several leagues in one gameweek, it counts **once**, because the score is the same.
+- Shows wins, draws and losses, biggest win, current streak and the last five results.
+- Only the two users can see it, and only if they have played each other. If one deletes the account, the record goes too.
+
+### League awards
+
+Given in every private league when the gameweek is final.
+
+| Award | Goes to |
+|---|---|
+| Best captain | Most points from the captain, after doubling |
+| Worst bench | Most points left on the bench after auto-subs. Bench Boost users are left out |
+| Best find | The starter with the most points among players under 5% owned **(setting)** at the start of the gameweek |
+
+- Ties share the award. An award is skipped when the winning value is 0 or less.
+- Titles are only for fun: no coins and no cosmetics.
+- A corrected gameweek calculates its awards again.
+
+### Theme weeks
+
+- One gameweek in four **(setting)** has an optional challenge. Users join with one tap before their first player locks.
+- The score is a filtered view of the squad they already have, like the themed global leagues. **The best five matching starters count**, without captain doubling. So nobody has to rebuild a squad, and one with six matching players has no edge over one with five.
+- First themes: under-21s on the first day of the gameweek; no top-5 leagues (ENG1, ESP1, ITA1, GER1, FRA1); under 5% owned; one player per continent.
+- Players without a known birth date do not match an age theme, and the app says so on the player.
+- The theme is announced 2 gameweeks ahead, so users can plan transfers.
+- Reward: the top 5% get a dated badge. No coins.
+
+### Country vs country
+
+- A country's score is the **average** gameweek score of its squads, so size gives no advantage.
+- A squad counts if its owner chose a country and changed the squad in the last 4 gameweeks. Banned users are left out.
+- A country needs 20 such squads **(setting)**. The others play together as "Rest of the world".
+- Each gameweek a country meets one of similar rank, without repeating an opponent within 4 gameweeks where possible. Win 3, draw 1. An odd country plays the average of all countries.
+- The country is fixed when the gameweek opens. A user can change it once a season, from the next gameweek on.
+- Countries appear as name and code, without flags. Reward: the season's winning country gets a badge for everyone who counted in at least 10 gameweeks.
+
+### Co-managers
+
+- A squad has one owner and at most one co-manager. Both can change lineup, transfers, chips and packs.
+- Only the owner can rename the squad, invite, remove the co-manager and join or leave leagues.
+- **One squad per person per season still holds.** Someone who has a squad this season cannot become a co-manager, and a co-manager cannot create one. This stops people from running two squads.
+- The owner sends a link for one person, valid 7 days **(setting)**. A removed or leaving co-manager can create his own squad.
+- A log shows who made each change. If both edit at once, the second sees "Your team changed on another device", as today.
+- The squad is one entry in every league, and counts for the owner's country. Both receive cosmetics it wins.
+- If the owner deletes the account, the co-manager becomes the owner. The squad is deleted only when nobody is left.

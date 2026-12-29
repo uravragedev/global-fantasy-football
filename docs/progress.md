@@ -6,11 +6,11 @@
 | P02 Database | Done. Migrations 0010 and 0011 add flexible squads, coins and packs. 0012 adds free username suggestions and enforces 16+ |
 | P03 Domain models and rules | Done. Compiled and tested in CI |
 | P04 CI and coverage check | CI done. Sportmonks allows commercial use. The real coverage result waits for a trial token |
-| P05 Design system | Done on `p05-design-system`, in white and blue with a green pitch |
-| P06 Router and app shell | Done on `p06-app-shell`. Screens are placeholders; sign-in is simulated |
-| P07 Sign-in | Email code, onboarding and browsing done on `p07-sign-in`. Not tried with a real Supabase project. Apple and Google wait for developer accounts |
-| P10 Scoring engine | Done on `p10-scoring`. All golden vectors match. Uses test matches until P09 brings real ones |
-| P13 Team screen | Lineup mode and Edit squad done on `p13-team-screen`. Not tried with a real Supabase project or on a phone. Uses a generated test squad until P15 |
+| P05 Design system | Done, in white and blue with a green pitch |
+| P06 Router and app shell | Done. Screens are placeholders; sign-in is simulated |
+| P07 Sign-in | Email code, onboarding and browsing done. Not tried with a real Supabase project. Apple and Google wait for developer accounts |
+| P10 Scoring engine | Done. All golden vectors match. Uses test matches until P09 brings real ones |
+| P13 Team screen | Lineup mode and Edit squad done. Not tried with a real Supabase project or on a phone. Uses a generated test squad until P15 |
 
 **Next:** try P07 and P13 with the staging project (docs/manual-tests.md). P08 waits for the coverage check.
 
@@ -29,6 +29,10 @@
 **Decisions on 26 December 2026**
 - Shareable result card moves into the MVP (P31). Scout record comes as a pre-season update (P30), when there is spare time.
 - The free season-pass track is cut. Its 5 days were never in the capacity table, so this frees no time.
+
+**Decisions on 29 December 2026**
+- Five social features added after launch: league awards, rivalry page, theme weeks, country vs country and co-managers (docs/02 2.14, dates in docs/07 7.7, prompts P32–P36).
+- PRs #1 to #5 merged into `main`. The Android app builds.
 
 **Changes made while building**
 - P13: the player picker in Edit squad is a simple list of 50. The market (P17) replaces it. Card players cannot be picked there until P29.

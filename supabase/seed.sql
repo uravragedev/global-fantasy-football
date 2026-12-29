@@ -10,6 +10,13 @@ select 1, n,
        timestamptz '2027-08-09 10:00+00' + n * interval '7 days'
 from generate_series(1, 45) n;
 
+-- FIFA's men's international match calendar: the windows of this season and the matches per team.
+insert into international_breaks (season_id, starts_on, ends_on, matches) values
+  (1, '2027-09-20', '2027-10-05', 4),
+  (1, '2027-11-08', '2027-11-16', 2),
+  (1, '2028-03-20', '2028-03-28', 2),
+  (1, '2028-05-29', '2028-06-06', 2);
+
 -- Values from docs/02-game-design.md 2.5. Many are estimates: see the notes there.
 insert into leagues (id, provider_id, code, name, country_code, confederation, tier, strength,
                      goals_per_match, attack_mult, defence_mult, has_xg) values

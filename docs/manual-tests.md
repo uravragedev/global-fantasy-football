@@ -50,3 +50,15 @@ First open a gameweek: load `supabase/seed.sql`, then run `supabase/dev_open_gam
 | 10 | Save an edited squad | The Team screen shows it. The bank matches `squads.bank` |
 | 11 | Do 2, 8 and 10 with TalkBack or VoiceOver, in list view too | Everything can be reached and is read out |
 | 12 | Set the text size to the largest | Nothing is cut off |
+
+## P16: Weekly job
+
+On staging only. Put `DATABASE_URL` in `worker/.env`: Supabase > Connect > Direct connection. Never commit it or paste it into a chat.
+
+| # | Do this | Expect |
+|---|---|---|
+| 1 | Run `npm run weekly` in the middle of a gameweek | "Nothing is due", or only the daily standings |
+| 2 | Set `closes_at` of the open gameweek to a minute ago and run it again | "close N". The app shows the next gameweek and 2 more free transfers |
+| 3 | Run it once more | "Nothing is due" |
+| 4 | Set `closes_at` of that gameweek to 25 hours ago and run it | "finalise N". Coins, league table and awards appear |
+| 5 | Start `npm run weekly -- --watch`, then turn the internet off and on | An alert every minute, then it goes on by itself |

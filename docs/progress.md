@@ -11,7 +11,8 @@
 | P07 Sign-in | Email code, onboarding and browsing done. Not tried with a real Supabase project. Apple and Google wait for developer accounts |
 | P10 Scoring engine | Done. All golden vectors match. Uses test matches until P09 brings real ones |
 | P13 Team screen | Lineup mode and Edit squad done. Not tried with a real Supabase project or on a phone. Uses a generated test squad until P15 |
-| P32–P36 Social features | Done on `social-features`: awards, rivalry, theme weeks, country weeks, co-managers, and the basic part of P20 (create, join, start, table). Checked with a simulated season of 231 managers. Not tried on a phone. The weekly job (P16) still has to call them |
+| P16 Weekly job | Done: close, finalise and daily standings, checked with a simulated season of 45 gameweeks. Prices wait for P12. Needs a computer that is always on, and `DATABASE_URL` |
+| P32–P36 Social features | Done: awards, rivalry, theme weeks, country weeks, co-managers, and the basic part of P20 (create, join, start, table). Checked with a simulated season of 231 managers. Not tried on a phone |
 
 **Next:** try P07 and P13 with the staging project (docs/manual-tests.md). P08 waits for the coverage check.
 
@@ -34,6 +35,8 @@
 **Decisions on 29 December 2026**
 - Five social features: league awards, rivalry page, theme weeks, country weeks and co-managers (docs/02 2.14, prompts P32–P36). Built right away instead of after launch.
 - Someone who already has a squad cannot become a co-manager.
+- Country week is played in the real international breaks, on the scores of the gameweeks before them.
+- The weekly job uses a simple loop instead of `croner`, so no package was added.
 - PRs #1 to #5 merged into `main`. The Android app builds.
 
 **Changes made while building**

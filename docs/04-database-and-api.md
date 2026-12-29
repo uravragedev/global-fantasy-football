@@ -2054,12 +2054,10 @@ The SQL is in `supabase/migrations`. Settings are in `app_config.social` and `ap
 | 0016 themes | Rule keys `under_age`, `exclude_leagues`, `max_ownership`, `one_per_confederation`, `best_of`; `create_theme_weeks()`, `finish_theme_week(gameweek)`, `get_theme_matches(league)`. `refresh_league_points` now leaves out players who were not eligible |
 | 0017 countries | `country_matches`, view `country_standings`, `squad_gameweeks.counts_for`, `squad_changes` (who changed what, which also decides who is active); `change_country`, `open_country_week`, `resolve_country_week`, `award_country_title` |
 | 0018 co-managers | `squad_co_managers`, `squad_invites`; `invite_co_manager`, `accept_co_manager_invite`, `remove_co_manager`, `get_squad_managers`, `get_squad_log`. `my_squad_ids` and `assert_owner` include the co-manager |
+| 0019 breaks | `international_breaks`; `country_matches` gets a break, a round and a kickoff, and is no longer readable; `get_my_country_matches()` and `country_standings` show results only after kickoff; `open_country_break(gameweek)` replaces `open_country_week` |
+| 0020 weekly close | `write_gameweek_prices(from, to, prices)` with the limits of D2 2.10 and ownership; `refresh_league_activity()` with relief transfers |
 
-**The weekly close (P16) must call:**
-
-1. `close_social_week(gameweek)` once that gameweek is `final`. It gives awards, finishes the theme and settles the countries. Call it again after a correction.
-2. `open_social_week(gameweek)` after `roll_gameweek` opened the next one. It announces themes and pairs the countries.
-3. `award_country_title(season)` when the season ends.
+`close_social_week` and `open_social_week` are called by the weekly job (D3 3.6).
 
 **User RPC errors:** `LEAGUE_NOT_FOUND`, `LEAGUE_STARTED`, `LEAGUE_FULL`, `LEAGUE_LIMIT`, `NOT_ENOUGH_MEMBERS`, `THEME_CLOSED`, `COUNTRY_INVALID`, `COUNTRY_LOCKED`, `INVITE_INVALID`, `ALREADY_HAS_SQUAD`, `ALREADY_CO_MANAGER`, `CO_MANAGER_EXISTS`, `SQUAD_NOT_FOUND`, `ACCOUNT_SUSPENDED`.
 

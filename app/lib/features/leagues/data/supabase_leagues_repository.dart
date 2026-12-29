@@ -228,7 +228,7 @@ class SupabaseLeaguesRepository implements LeaguesRepository {
   );
 
   @override
-  Future<CountryWeek> fetchCountryWeek() async {
+  Future<CountrySeason> fetchCountrySeason() async {
     final squad = await _squad();
     final results = await Future.wait<Object?>([
       guardRequest(
@@ -236,13 +236,12 @@ class SupabaseLeaguesRepository implements LeaguesRepository {
       ),
       guardRequest(
         () => _client
-            .from('squad_gameweeks')
-            .select('gameweek_id, counts_for, gameweeks(number)')
-            .eq('squad_id', squad.id)
-            .order('gameweek_id', ascending: false)
-            .limit(1)
-            .single(),
+            .from('international_breaks')
+            .select('id, starts_on, ends_on, matches')
+            .eq('season_id', squad.seasonId)
+            .order('starts_on', ascending: true),
       ),
+      guardRequest(() => _client.rpc<List<dynamic>>('get_my_country_matches')),
       guardRequest(
         () => _client
             .from('country_standings')
@@ -253,35 +252,34 @@ class SupabaseLeaguesRepository implements LeaguesRepository {
             .order('country', ascending: true),
       ),
     ]);
-    final week = results[1]! as _Json;
-    final countsFor = week['counts_for'] as String?;
-    final match = countsFor == null
-        ? null
-        : await guardRequest(
-            () => _client
-                .from('country_matches')
-                .select(
-                  'home_country, away_country, home_points::float8, '
-                  'away_points::float8',
-                )
-                .eq('gameweek_id', week['gameweek_id'] as int)
-                .or('home_country.eq.$countsFor,away_country.eq.$countsFor')
-                .maybeSingle(),
-          );
+    List<_Json> rows(int index) => (results[index]! as List).cast<_Json>();
     return (
       myCountry: (results[0] as _Json?)?['country_code'] as String?,
-      countsFor: countsFor,
-      gameweek: (week['gameweeks'] as _Json)['number'] as int,
-      match: match == null
-          ? null
-          : (
-              home: match['home_country'] as String,
-              away: match['away_country'] as String?,
-              homeScore: (match['home_points'] as num?)?.toDouble(),
-              awayScore: (match['away_points'] as num?)?.toDouble(),
-            ),
+      breaks: [
+        for (final row in rows(1))
+          (
+            id: row['id'] as int,
+            startsOn: _day(row['starts_on'] as String),
+            endsOn: _day(row['ends_on'] as String),
+            matches: row['matches'] as int,
+          ),
+      ],
+      matches: [
+        for (final row in rows(2))
+          (
+            breakId: row['break_id'] as int,
+            round: row['round'] as int,
+            gameweek: row['gameweek_number'] as int,
+            countsFor: row['counts_for'] as String,
+            home: row['home_country'] as String,
+            away: row['away_country'] as String?,
+            homeScore: (row['home_points'] as num?)?.toDouble(),
+            awayScore: (row['away_points'] as num?)?.toDouble(),
+            kicksOffAt: DateTime.parse(row['kicks_off_at'] as String),
+          ),
+      ],
       table: [
-        for (final row in (results[2]! as List).cast<_Json>())
+        for (final row in rows(3))
           (
             country: row['country'] as String,
             won: row['won'] as int,
@@ -347,3 +345,6 @@ class SupabaseLeaguesRepository implements LeaguesRepository {
 }
 
 typedef _Squad = ({int id, int seasonId});
+
+/// '2027-09-20' as the start of that day in UTC.
+DateTime _day(String date) => DateTime.parse('${date}T00:00:00Z');

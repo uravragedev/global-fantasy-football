@@ -194,47 +194,60 @@ void main() {
     expect((theme.points, theme.rank), (14.0, 2));
   });
 
-  test('reads the country week', () async {
+  test('reads the country season', () async {
     server
       ..answer('profiles', [
         {'country_code': 'NG'},
       ])
-      ..answer('squad_gameweeks', {
-        'gameweek_id': 12,
-        'counts_for': 'WORLD',
-        'gameweeks': {'number': 3},
-      })
-      ..answer('country_standings', [
-        {'country': 'BR', 'won': 1, 'drawn': 0, 'lost': 0, 'points': 3},
-      ])
-      ..answer('country_matches', [
+      ..answer('international_breaks', [
         {
+          'id': 4,
+          'starts_on': '2027-09-20',
+          'ends_on': '2027-10-05',
+          'matches': 4,
+        },
+      ])
+      ..answer('rpc/get_my_country_matches', [
+        {
+          'break_id': 4,
+          'round': 1,
+          'gameweek_number': 3,
+          'counts_for': 'WORLD',
           'home_country': 'WORLD',
           'away_country': null,
           'home_points': 40,
           'away_points': 38.5,
+          'kicks_off_at': '2027-09-23T18:00:00+00:00',
         },
+        {
+          'break_id': 4,
+          'round': 2,
+          'gameweek_number': 4,
+          'counts_for': 'WORLD',
+          'home_country': 'BR',
+          'away_country': 'WORLD',
+          'home_points': null,
+          'away_points': null,
+          'kicks_off_at': '2027-09-27T18:00:00+00:00',
+        },
+      ])
+      ..answer('country_standings', [
+        {'country': 'BR', 'won': 1, 'drawn': 0, 'lost': 0, 'points': 3},
       ]);
-    var week = await leagues.fetchCountryWeek();
-    expect((week.myCountry, week.countsFor), ('NG', 'WORLD'));
-    expect(week.match, (
-      home: 'WORLD',
-      away: null,
-      homeScore: 40.0,
-      awayScore: 38.5,
+    final season = await leagues.fetchCountrySeason();
+    expect(season.myCountry, 'NG');
+    expect(season.breaks.single, (
+      id: 4,
+      startsOn: DateTime.utc(2027, 9, 20),
+      endsOn: DateTime.utc(2027, 10, 5),
+      matches: 4,
     ));
-    expect(week.table.single.country, 'BR');
-    expect(
-      server.request('country_matches').query['or'],
-      '(home_country.eq.WORLD,away_country.eq.WORLD)',
-    );
-    server.answer('squad_gameweeks', {
-      'gameweek_id': 12,
-      'counts_for': null,
-      'gameweeks': {'number': 3},
-    });
-    week = await leagues.fetchCountryWeek();
-    expect(week.match, isNull);
+    final [first, second] = season.matches;
+    expect((first.homeScore, first.awayScore, first.away), (40.0, 38.5, null));
+    expect(first.countsFor, 'WORLD');
+    expect((second.homeScore, second.awayScore), (null, null));
+    expect(second.kicksOffAt, DateTime.utc(2027, 9, 27, 18));
+    expect(season.table.single.country, 'BR');
   });
 
   test('reads and changes the co-manager', () async {

@@ -26,7 +26,7 @@ abstract interface class LeaguesRepository {
   Future<ThemeWeek?> fetchTheme();
   Future<void> joinTheme(int id);
 
-  Future<CountryWeek> fetchCountryWeek();
+  Future<CountrySeason> fetchCountrySeason();
   Future<void> changeCountry(String code);
 }
 

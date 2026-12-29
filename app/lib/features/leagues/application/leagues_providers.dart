@@ -29,8 +29,8 @@ Future<List<ThemeWeek>> themeWeek(Ref ref) async => [
 ];
 
 @Riverpod(retry: noRetry)
-Future<CountryWeek> countryWeek(Ref ref) =>
-    ref.watch(leaguesRepositoryProvider).fetchCountryWeek();
+Future<CountrySeason> countrySeason(Ref ref) =>
+    ref.watch(leaguesRepositoryProvider).fetchCountrySeason();
 
 /// Everything a button in Leagues can do. Each [scope] is one place on screen,
 /// so that a failure shows only there.
@@ -68,7 +68,7 @@ class LeagueActions extends _$LeagueActions {
 
   Future<void> changeCountry(String code) => _run(
     (repository) => repository.changeCountry(code),
-    () => ref.invalidate(countryWeekProvider),
+    () => ref.invalidate(countrySeasonProvider),
   );
 
   Future<T?> _run<T>(

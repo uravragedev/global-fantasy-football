@@ -77,7 +77,7 @@ Assumption: the FPL and Sorare rows reflect general product knowledge, not a fre
 |---|---|---|
 | US-21 | I can see my all-time record against a friend | Wins, draws, losses, biggest win and current streak, across leagues and seasons |
 | US-22 | My league gets titles every week | Best captain, worst bench and best find, once the gameweek is final |
-| US-23 | I can play for my country | Weekly match against another country, and a table |
+| US-23 | I can play for my country | Matches in the real international breaks, and a table |
 | US-24 | I can take on a theme week | Optional; uses the squad I already have |
 | US-25 | I can run a squad with a friend | Both can change it; a log shows who did what |
 

@@ -60,20 +60,34 @@ typedef CountryRow = ({
   int points,
 });
 
-/// `away` is null when `home` plays the average of all countries.
+/// A window in which national teams play. `endsOn` is its last day.
+typedef InternationalBreak = ({
+  int id,
+  DateTime startsOn,
+  DateTime endsOn,
+  int matches,
+});
+
+/// `away` is null when `home` plays the average of all countries. The scores
+/// are null before the kickoff.
 typedef CountryMatch = ({
+  int breakId,
+  int round,
+  int gameweek,
+  String countsFor,
   String home,
   String? away,
   double? homeScore,
   double? awayScore,
+  DateTime kicksOffAt,
 });
 
-/// `countsFor` is null when the user's score does not count this week.
-typedef CountryWeek = ({
+/// `breaks` and `matches` are oldest first. `matches` has only the matches
+/// that the user's scores count in.
+typedef CountrySeason = ({
   String? myCountry,
-  String? countsFor,
-  int gameweek,
-  CountryMatch? match,
+  List<InternationalBreak> breaks,
+  List<CountryMatch> matches,
   List<CountryRow> table,
 });
 

@@ -324,7 +324,7 @@ Social features (D2 2.14):
 - **Awards:** three cards above the table after each gameweek, with player and points. Below the table, the trophy cabinet counts every title per member. They can go on the result card.
 - **Rivalry:** tap a friend's name in a match or table. Big score in the middle ("7 – 4"), then streak, biggest win and last five results. Empty: "You have not played each other yet."
 - **Theme week:** card in Leagues with the theme, the names of the starters who fit, how many more sit on the bench, and Join.
-- **Country:** this week's match, the table and "Your score counted 58.4". Without a country: "Choose your country to join in."
+- **Country week:** during a break, the newest result with "Match 2 of 4", or when the next one appears. Between breaks, the dates of the next one and which scores decide it. The page lists every match, the table and Change country. Without a country: "Choose your country to join in."
 
 ### 8. Leaderboards
 
